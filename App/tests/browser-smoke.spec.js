@@ -62,7 +62,7 @@ test('historical input, coordinate validation and RTL tabs work from the keyboar
 })
 
 test('date links restore time and history without including observer coordinates', async ({ page }) => {
-  await page.goto('/?date=2000-02-29&time=05%3A07')
+  await page.goto('/#date=2000-02-29&time=05%3A07')
   await expect(page.locator('#hero-date')).toHaveText('29 February 2000 AD')
   await page.locator('#tab-sky').click()
   const astronomy = page.locator('#astronomy-note')
@@ -81,7 +81,18 @@ test('date links restore time and history without including observer coordinates
   await page.locator('#date-form button[type="submit"]').click()
   await expect(astronomy).toContainText('18:07 UTC')
   await expect(astronomy).toContainText('Observer coordinates: 26.2200°, 50.5800°')
-  expect([...new URL(page.url()).searchParams.entries()]).toEqual([['date', '2000-02-29'], ['time', '18:07']])
+  const shared = new URL(page.url())
+  expect(shared.search).toBe('')
+  expect([...new URLSearchParams(shared.hash.slice(1))]).toEqual([['date', '2000-02-29'], ['time', '18:07']])
+
+  await page.locator('#tab-calendars').click()
+  const groupLink = page.locator('#calendar-grid .calendar-family-index a').first()
+  const group = page.locator(await groupLink.getAttribute('href'))
+  await groupLink.focus()
+  await page.keyboard.press('Enter')
+  await expect(group).toBeFocused()
+  await expect(page).toHaveURL(shared.href)
+  await page.locator('#tab-sky').click()
 
   await page.goBack()
   await expect(astronomy).toContainText('05:07 UTC')
@@ -92,7 +103,7 @@ test('date links restore time and history without including observer coordinates
 })
 
 test('CE and AH date pickers respect their own year boundaries', async ({ page }) => {
-  await page.goto('/?date=0001-01-01')
+  await page.goto('/#date=0001-01-01')
   const hijri = page.locator('input[name="date-system"][value="hijri"]')
   const gregorian = page.locator('input[name="date-system"][value="gregorian"]')
   await expect(page.locator('#hijri-month-grid .month-day--selected')).toBeVisible()
@@ -100,7 +111,7 @@ test('CE and AH date pickers respect their own year boundaries', async ({ page }
   await expect(gregorian).toBeChecked()
   await expect(page.locator('#form-error')).toContainText('outside the 1–9999 AH input range')
 
-  await page.goto('/?date=2026-12-02')
+  await page.goto('/#date=2026-12-02')
   await page.locator('.calendar-choice').getByText('AH', { exact: true }).click()
   await expect(hijri).toBeChecked()
   await page.locator('#year-input').fill('9999')
@@ -110,7 +121,7 @@ test('CE and AH date pickers respect their own year boundaries', async ({ page }
   await expect(page.locator('#hero-date')).toHaveText('3 November 10322 AD')
   await expect(page.locator('#hero-bahrain-hijri')).toHaveText('1 Muharram 9999 AH')
   await expect(page.locator('#hijri-month-grid .month-day--selected')).toHaveText('1')
-  await expect(page).toHaveURL(/date=%2B010322-11-03/)
+  await expect(page).toHaveURL(/#date=%2B010322-11-03/)
   await page.reload()
   await expect(hijri).toBeChecked()
   await page.locator('.calendar-choice').getByText('CE', { exact: true }).click()
@@ -120,7 +131,7 @@ test('CE and AH date pickers respect their own year boundaries', async ({ page }
 
 test('the production page includes metadata and author credit without JavaScript', async ({ browser, request, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL })
-  await page.goto('/?date=2026-12-02')
+  await page.goto('/#date=2026-12-02')
   await expect(page.getByRole('heading', { name: 'Universal Chronology Atlas', level: 1 })).toBeVisible()
   await expect(page).toHaveTitle('Universal Chronology Atlas — Calendar & Date Converter')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://uca.kooheji.dev/')

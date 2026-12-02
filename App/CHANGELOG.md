@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-02
+
+- Shared date links now keep the date and optional UTC time after `#`, so they work with the live host's query-string filtering. Coordinates remain private to the browser session.
+- Calendar, chronology, tradition, and fiction group shortcuts no longer replace the shared date in the address bar.
+
 ## 0.1.0 — 2026-12-02
 
 First tagged release of Universal Chronology Atlas, an English and Arabic date explorer by Ahmed Alkooheji.

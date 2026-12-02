@@ -1,6 +1,6 @@
 {
   "name": "universal-date-atlas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A bilingual Gregorian and Bahrain Hijri date converter and atlas of world calendars, chronology, and astronomy.",
   "author": "Ahmed Alkooheji (https://kooheji.dev/)",

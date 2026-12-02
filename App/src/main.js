@@ -2109,7 +2109,7 @@ function loadDateFromAddress() {
   const today = new Date()
   const todayIso = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-')
-  const { iso, time } = readDateLink(window.location.search) ?? { iso: todayIso, time: '' }
+  const { iso, time } = readDateLink(window.location.hash) ?? { iso: todayIso, time: '' }
   const system = createCanonicalDate(iso).year > MAX_INPUT_YEAR ? 'hijri' : 'gregorian'
   syncPickerFromIso(iso, system)
   yearInput.removeAttribute('aria-invalid')
@@ -2120,6 +2120,20 @@ function loadDateFromAddress() {
   validateLocation()
   exploreDate(iso, time)
 }
+
+// Group shortcuts must not overwrite the date fragment or add history entries.
+app.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const link = event.target.closest('.calendar-family-index a[href^="#"]')
+  if (!link) return
+  const section = document.getElementById(link.hash.slice(1))
+  if (!section) return
+
+  event.preventDefault()
+  section.tabIndex = -1
+  section.focus({ preventScroll: true })
+  section.scrollIntoView({ block: 'start' })
+})
 
 selectPanel('overview')
 loadDateFromAddress()
