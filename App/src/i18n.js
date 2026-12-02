@@ -7,7 +7,8 @@ const ARABIC = {
   'Year': 'السنة', Month: 'الشهر', Day: 'اليوم', Hour: 'الساعة', Minute: 'الدقيقة', Location: 'الموقع', Coordinates: 'الإحداثيات',
   'Explore Date': 'استكشف التاريخ', 'City or coordinates': 'مدينة أو إحداثيات',
   'Supported input years: 1–9999 CE or AH. Optional time is UTC; date-only sky calculations use 12:00 UTC.': 'سنوات الإدخال المدعومة: من ١ إلى ٩٩٩٩ ميلادي أو هجري. الوقت الاختياري بالتوقيت العالمي؛ وتُحسب السماء عند الساعة ١٢:٠٠ بالتوقيت العالمي عند إدخال التاريخ فقط.',
-  'Coordinates only: enter latitude, longitude (for example 26.22, 50.58). City names are not supported.': 'الإحداثيات فقط: أدخل خط العرض ثم خط الطول (مثال: 26.22, 50.58). أسماء المدن غير مدعومة.',
+  'Coordinates only: enter latitude, longitude (for example 26.22, 50.58). City names are not supported.': 'الإحداثيات فقط: أدخل خط العرض ثم خط الطول (مثال: \u206626.22, 50.58\u2069). أسماء المدن غير مدعومة.',
+  '26.22, 50.58': '\u206626.22, 50.58\u2069',
   'Enter coordinates as latitude, longitude within ±90 and ±180.': 'أدخل الإحداثيات بصيغة خط العرض، خط الطول ضمن ±٩٠ و±١٨٠.',
   Overview: 'نظرة عامة', Calendars: 'التقاويم', Chronology: 'التسلسل الزمني', Sky: 'السماء', Traditions: 'التقاليد', Fiction: 'الخيال',
   Gregorian: 'الميلادي', 'Al Zubarah & Bahrain': 'الزبارة والبحرين',
@@ -423,7 +424,7 @@ const TERMS = {
   Month: 'الشهر', waxing: 'متزايد', waning: 'متناقص', reference: 'مرجعي', reconstructed: 'معاد بناؤه',
   'Caso correlation': 'ارتباط كاسو', 'seasonal reference': 'مرجع فصلي', 'four-day market cycle': 'دورة سوق من أربعة أيام',
   'New Moon': 'محاق', 'Waxing Crescent': 'هلال متزايد', 'First Quarter': 'التربيع الأول', 'Waxing Gibbous': 'أحدب متزايد',
-  'Full Moon': 'بدر', 'Waning Gibbous': 'أحدب متناقص', 'Last Quarter': 'التربيع الأخير', 'Waning Crescent': 'هلال متناقص',
+  'Full Moon': 'بدر', 'Waning Gibbous': 'أحدب متناقص', 'Third Quarter': 'التربيع الأخير', 'Last Quarter': 'التربيع الأخير', 'Waning Crescent': 'هلال متناقص',
   'the Pleiades': 'الثريا', Aldebaran: 'الدبران', 'Castor and Pollux': 'رأس التوأم المقدم ومؤخر التوأم', 'the Beehive Cluster': 'عنقود خلية النحل', 'Regulus region': 'منطقة قلب الأسد', Denebola: 'ذنب الأسد', Spica: 'السماك الأعزل',
   'the scales of Libra': 'كفتا الميزان', 'the crown of Scorpius': 'إكليل العقرب', Antares: 'قلب العقرب', 'the tail of Scorpius': 'ذيل العقرب', 'the stars of Sagittarius': 'نجوم القوس', 'an open region of Sagittarius': 'منطقة خالية في القوس', 'the cord of Pisces': 'رباط الحوت',
   Arietis: 'الحمل', Orionis: 'الجبار', Geminorum: 'التوأمان', Leonis: 'الأسد', Virginis: 'العذراء', Capricorni: 'الجدي', Aquarii: 'الدلو', Pegasi: 'الفرس الأعظم', Andromedae: 'المرأة المسلسلة',
@@ -483,7 +484,9 @@ function translateText(value) {
     .replace(/(\d+) groups?/i, '$1 مجموعة')
     .replace(/(\d+) entries?/i, '$1 مدخل')
     .replace(/(\d+) properties?/i, '$1 خاصية')
-  translated = translated.replace(/\b\d+\b/g, (number) => number.replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[digit]))
+  // Preserve explicitly isolated left-to-right examples such as latitude, longitude.
+  translated = translated.replace(/\u2066[^\u2069]*\u2069|\b\d+\b/g, (part) =>
+    part.startsWith('\u2066') ? part : part.replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[digit]))
   return `${leading}${translated}${trailing}`
 }
 

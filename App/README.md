@@ -145,7 +145,7 @@ The current interface includes:
 - Grouped result families with in-section navigation
 - Custom symbolic SVG artwork
 - Three.js-powered overview and Sky visuals
-- Internally scrollable Atlas sections
+- Standard page scrolling for the overview and results
 
 ## Accuracy and methodology
 

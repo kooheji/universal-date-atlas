@@ -53,7 +53,7 @@
 }
 
 :root[data-theme="light"] .tool-badge:hover,
-:root[data-theme="light"] .compact-switch-button:hover {
+:root[data-theme="light"] .compact-switch-button:hover:not(.is-active) {
   color: #59429d;
 }
 
@@ -62,7 +62,7 @@
   color: #676a6f;
 }
 
-:root[data-theme="light"] .date-controls input,
+:root[data-theme="light"] .date-field input,
 :root[data-theme="light"] .date-controls select,
 :root[data-theme="light"] .date-controls .location-button {
   border-color: #c8c1b6;
@@ -110,8 +110,7 @@
   fill: currentColor;
 }
 
-:root[data-theme="light"] .month-card,
-:root[data-theme="light"] .profile-fact {
+:root[data-theme="light"] .month-card {
   background: rgba(255, 255, 255, .45);
 }
 

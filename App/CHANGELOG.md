@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-12-02
+
+- Fixed the clipped Explore Date button on short desktop windows. The form now reflows using the available width in English and Arabic.
+- Removed the fixed-height overview so both calendars scroll with the page, without empty space below the grids. Date headings can wrap without shrinking or clipping.
+- Made all six section tabs visible on phones and gave narrow calendar facts more room.
+
 ## 0.1.1 — 2026-12-02
 
 - Shared date links now keep the date and optional UTC time after `#`, so they work with the live host's query-string filtering. Coordinates remain private to the browser session.
