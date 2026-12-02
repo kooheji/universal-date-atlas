@@ -8,7 +8,7 @@ Explore a single day across calendars, historical chronologies, astronomy, cultu
 
 [![CI](https://github.com/kooheji/universal-date-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/kooheji/universal-date-atlas/actions/workflows/ci.yml)
 [![Live Atlas](https://img.shields.io/badge/Live_Atlas-uca.kooheji.dev-d8b66a?style=flat)](https://uca.kooheji.dev/)
-[![English and Arabic](https://img.shields.io/badge/languages-English_%7C_العربية-6d55b4?style=flat)](https://uca.kooheji.dev/)
+[![English and Arabic](https://img.shields.io/badge/Languages-English_and_Arabic-6d55b4?style=flat)](https://uca.kooheji.dev/)
 
 [![Universal Chronology Atlas preview](App/public/og-image.png)](https://uca.kooheji.dev/)
 
@@ -30,7 +30,7 @@ The Atlas keeps those purposes distinct. Astronomical measurements are not prese
 - A Bahrain-focused Hijri computational model using astronomical conjunction and a calculated Makkah horizon criterion
 - Cultural and symbolic traditions with clear evidence and interpretation labels
 - Fictional chronologies with canonical, source-derived, reconstructed, and Atlas-defined mappings
-- English and Arabic localization with complete right-to-left support
+- English and Arabic (العربية) localization with complete right-to-left support
 - Responsive light and dark interfaces with keyboard navigation
 - Historical-year-safe UTC calculations, including CE years `0001`–`0099`
 
