@@ -1,7 +1,17 @@
 {
   "name": "universal-date-atlas",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
+  "description": "A bilingual Gregorian and Bahrain Hijri date converter and atlas of world calendars, chronology, and astronomy.",
+  "author": "Ahmed Alkooheji (https://kooheji.dev/)",
+  "homepage": "https://uca.kooheji.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kooheji/universal-date-atlas.git",
+    "directory": "App"
+  },
+  "bugs": "https://github.com/kooheji/universal-date-atlas/issues",
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +19,7 @@
     "preview": "vite preview",
     "test": "npm run test:dates && npm run test:calendars && npm run test:fiction && npm run test:registry && npm run test:provenance && npm run test:assets",
     "test:browser": "playwright test",
-    "test:dates": "node src/engine/utc-date.test.js",
+    "test:dates": "node src/engine/utc-date.test.js && node src/date-link.test.js",
     "test:calendars": "node src/engine/calendar-engine.test.js",
     "test:fiction": "node src/engine/fiction-engine.test.js",
     "test:registry": "node src/data/system-registry.test.js",
