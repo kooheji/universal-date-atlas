@@ -23,6 +23,11 @@ for (const [name, width, height] of viewports) {
     await page.locator('#hero-date').waitFor({ state: 'visible' })
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+    await expectDateFormToFit(page)
+    if (width <= 600) {
+      const tabsFit = await page.locator('.atlas-tabs').evaluate((tabs) => tabs.scrollWidth <= tabs.clientWidth + 1)
+      expect(tabsFit, 'all six tabs should be visible without horizontal scrolling on a phone').toBe(true)
+    }
     for (const selector of ['#hero-date', '#hero-bahrain-hijri']) {
       const fits = await page.locator(selector).evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
       expect(fits, `${selector} should not be clipped`).toBe(true)
@@ -37,6 +42,68 @@ for (const [name, width, height] of viewports) {
     expect(errors).toEqual([])
   })
 }
+
+async function expectDateFormToFit(page) {
+  const clipping = await page.locator('.date-controls').evaluate((controls) => {
+    const row = controls.getBoundingClientRect()
+    return [...controls.querySelectorAll('fieldset, button, select, input:not([type="radio"])')].filter((control) => {
+      const { left, right, width } = control.getBoundingClientRect()
+      return width === 0 || left < row.left - 1 || right > row.right + 1
+    }).map((control) => control.id || control.textContent.trim())
+  })
+  expect(clipping, 'all date controls must fit inside the form, even when the page itself cannot overflow').toEqual([])
+}
+
+test('wide overview does not change width or crop calendars as the window gets shorter', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1100 })
+  await page.goto('/#date=2026-12-02')
+  await expect(page.locator('#hero-date')).toHaveText('2 December 2026 AD')
+
+  const widths = []
+  for (const height of [1100, 880, 715]) {
+    await page.setViewportSize({ width: 1920, height })
+    await expectDateFormToFit(page)
+    const layout = await page.evaluate(() => {
+      const site = document.querySelector('.site').getBoundingClientRect()
+      const calendars = [...document.querySelectorAll('#overview .month-card')].map((card) => card.getBoundingClientRect())
+      const footer = document.querySelector('.atlas-footer').getBoundingClientRect()
+      return {
+        width: site.width,
+        lastCalendarGap: site.bottom - Math.max(...calendars.map(({ bottom }) => bottom)),
+        calendarTopDifference: Math.abs(calendars[0].top - calendars[1].top),
+        footerGap: footer.top - site.bottom,
+      }
+    })
+    widths.push(layout.width)
+    expect(layout.lastCalendarGap).toBeGreaterThanOrEqual(8)
+    expect(layout.lastCalendarGap).toBeLessThanOrEqual(36)
+    expect(layout.calendarTopDifference).toBeLessThanOrEqual(1)
+    expect(layout.footerGap).toBeGreaterThanOrEqual(0)
+  }
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+  await page.locator('#date-form button[type="submit"]').click()
+  await page.locator('#gregorian-month-grid .month-day').last().scrollIntoViewIfNeeded()
+  await expect(page.locator('#gregorian-month-grid .month-day').last()).toBeInViewport()
+})
+
+test('Arabic date controls and calendar headings fit at desktop, tablet and phone widths', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 715 })
+  await page.goto('/#date=9999-09-30')
+  await page.locator('[data-language-value="ar"]').click()
+  await page.locator('[data-theme-value="light"]').click()
+  await expect(page.locator('#location-input')).toHaveAttribute('placeholder', '\u206626.22, 50.58\u2069')
+  await expect(page.locator('#location-help')).toContainText('26.22, 50.58')
+  for (const width of [1440, 980, 820, 601, 320]) {
+    await page.setViewportSize({ width, height: 715 })
+    await expectDateFormToFit(page)
+    await expect(page.locator('.date-field--location')).toBeVisible()
+    const headingsFit = await page.locator('.date-profile-copy h2').evaluateAll((headings) => headings.every((heading) =>
+      heading.scrollWidth <= heading.clientWidth + 1 && Number.parseFloat(getComputedStyle(heading).fontSize) >= 24))
+    expect(headingsFit, `Arabic date headings should wrap at ${width}px without shrinking or clipping`).toBe(true)
+  }
+  await page.locator('#date-form button[type="submit"]').click()
+  await expect(page.locator('#hero-date')).toContainText('٩٩٩٩')
+})
 
 test('historical input, coordinate validation and RTL tabs work from the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

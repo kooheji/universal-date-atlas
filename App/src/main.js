@@ -54,31 +54,32 @@ app.innerHTML = `
         <p class="eyebrow">UNIVERSAL CHRONOLOGY ATLAS</p>
         <h1>One date. <span>Every system.</span></h1>
         <p class="hero-description">Explore a single day across calendars, chronologies, astronomy, culture, history and fiction.</p>
+      </div>
 
-        <section class="date-search" aria-label="Date explorer">
+      <section class="date-search" aria-label="Date explorer">
           <form id="date-form">
-            <fieldset class="calendar-choice">
-              <legend>Date system</legend>
-              <label><input type="radio" name="date-system" value="gregorian" checked><span>CE</span></label>
-              <label><input type="radio" name="date-system" value="hijri"><span>AH</span></label>
-            </fieldset>
             <div class="date-controls">
+              <fieldset class="calendar-choice">
+                <legend>Date system</legend>
+                <label><input type="radio" name="date-system" value="gregorian" checked><span>CE</span></label>
+                <label><input type="radio" name="date-system" value="hijri"><span>AH</span></label>
+              </fieldset>
               <label class="date-field date-field--year"><span>Year <span class="required-marker" aria-hidden="true">*</span></span><input id="year-input" type="number" min="1" max="${MAX_INPUT_YEAR}" inputmode="numeric" aria-describedby="date-input-help" required></label>
               <label class="date-field date-field--month"><span>Month <span class="required-marker" aria-hidden="true">*</span></span><select id="month-input" required></select></label>
               <label class="date-field date-field--day"><span>Day <span class="required-marker" aria-hidden="true">*</span></span><select id="day-input" required></select></label>
               <label class="date-field date-field--time date-field--hour"><span>Hour</span><input id="hour-input" type="number" min="0" max="23" list="hour-options" inputmode="numeric" placeholder="—"></label>
               <label class="date-field date-field--time date-field--minute"><span>Minute</span><input id="minute-input" type="number" min="0" max="59" list="minute-options" inputmode="numeric" placeholder="—"></label>
-              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span><span id="location-status" class="visually-hidden" aria-live="polite"></span><span id="location-error" class="field-error" aria-live="polite"></span></div>
+              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span><span id="location-status" class="visually-hidden" aria-live="polite"></span></div>
               <button type="submit">Explore Date</button>
             </div>
+            <p id="location-error" class="input-guidance field-error" aria-live="polite"></p>
             <p id="date-input-help" class="input-guidance">Supported input years: 1–9999 CE or AH. Optional time is UTC; date-only sky calculations use 12:00 UTC.</p>
             <p id="location-help" class="input-guidance">Coordinates only: enter latitude, longitude (for example 26.22, 50.58). City names are not supported.</p>
             <p id="form-error" class="form-error" role="alert" hidden></p>
             <datalist id="hour-options">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"></option>`).join('')}</datalist>
             <datalist id="minute-options">${Array.from({ length: 60 }, (_, minute) => `<option value="${minute}"></option>`).join('')}</datalist>
           </form>
-        </section>
-      </div>
+      </section>
     </header>
 
     <nav class="atlas-tabs" aria-label="Atlas sections" role="tablist">
@@ -402,7 +403,6 @@ setLanguage(currentLanguage, false)
 languageButtons.forEach((button) => button.addEventListener('click', () => {
   setLanguage(button.dataset.languageValue)
   validateLocation()
-  fitOverviewDateHeadlines()
 }))
 
 const form = $('#date-form')
@@ -439,25 +439,6 @@ const heroWeekday =
 
 const heroBahrainHijri =
   $('#hero-bahrain-hijri')
-
-function fitDateHeadline(element) {
-  element.style.removeProperty('font-size')
-
-  const availableWidth = element.clientWidth
-  const renderedWidth = element.scrollWidth
-  const baseSize = Number.parseFloat(getComputedStyle(element).fontSize)
-
-  if (availableWidth > 0 && renderedWidth > availableWidth) {
-    const fittedSize = Math.max(16, baseSize * (availableWidth / renderedWidth) * 0.98)
-    element.style.fontSize = `${fittedSize}px`
-  }
-}
-
-function fitOverviewDateHeadlines() {
-  fitDateHeadline(heroDate)
-  fitDateHeadline(heroBahrainHijri)
-}
-
 
 const gregorianDayOfYear =
   $('#gregorian-day-of-year')
@@ -1000,7 +981,6 @@ function selectPanel(panelId, { focus = false } = {}) {
 
   panels.forEach((panel) => {
     panel.hidden = panel.id !== panelId
-    if (!panel.hidden) panel.scrollTop = 0
   })
 
   if (panelId === 'overview') mountOverviewSigils()
@@ -1919,9 +1899,6 @@ heroBahrainHijri.textContent =
     ? bahrainHijri.formatted
     : 'Unavailable'
 
-fitOverviewDateHeadlines()
-
-
 gregorianDayOfYear.textContent =
   facts.dayOfYear
 
@@ -1982,7 +1959,6 @@ if (bahrainHijri) {
     renderPanelIfNeeded(activePanel)
     resultsStatus.textContent = `Results updated for ${formatGregorianDate(year, month, day)}.`
     localizeDocument(document, currentLanguage)
-    fitOverviewDateHeadlines()
     currentIso = value
     return true
   } catch (error) {
@@ -2096,14 +2072,6 @@ form.addEventListener('submit', (event) => {
     setFormError(error instanceof Error ? error.message : 'That date could not be processed.')
   }
 })
-
-let headlineResizeFrame
-window.addEventListener('resize', () => {
-  window.cancelAnimationFrame(headlineResizeFrame)
-  headlineResizeFrame = window.requestAnimationFrame(fitOverviewDateHeadlines)
-})
-
-document.fonts?.ready.then(fitOverviewDateHeadlines)
 
 function loadDateFromAddress() {
   const today = new Date()

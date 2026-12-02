@@ -17,23 +17,12 @@
   direction: rtl;
 }
 
-:root[lang="ar"] .header-utilities {
-  right: auto;
-  left: var(--content-gutter);
-  align-items: flex-start;
-}
-
-:root[lang="ar"] .hero {
-  padding-right: 0;
-  padding-left: 220px;
-}
-
 :root[lang="ar"] .hero h1 {
   direction: rtl;
   unicode-bidi: isolate;
 }
 
-:root[lang="ar"] .date-controls input,
+:root[lang="ar"] .date-field input,
 :root[lang="ar"] .date-controls select,
 :root[lang="ar"] .location-control input {
   text-align: right;
@@ -55,6 +44,11 @@
   direction: rtl;
   unicode-bidi: plaintext;
   text-align: right;
+}
+
+:root[lang="ar"] .date-profile-copy h2 {
+  letter-spacing: 0;
+  line-height: 1.25;
 }
 
 :root[lang="ar"] .fiction-value {
@@ -109,18 +103,6 @@
   white-space: nowrap;
 }
 
-:root[lang="ar"] .profile-fact:first-child {
-  border-right: 1px solid var(--line);
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
-}
-
-:root[lang="ar"] .profile-fact:last-child {
-  border-right: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 8px 0 0 8px;
-}
-
 :root[lang="ar"] .location-control input {
   direction: ltr;
   text-align: left;
@@ -152,11 +134,4 @@
 
 :root[data-theme="light"][lang="ar"] .culture-note {
   border-right-color: #b4ab9d;
-}
-
-@media (max-width: 760px) {
-  :root[lang="ar"] .hero {
-    padding-left: 0;
-    padding-top: 58px;
-  }
 }
