@@ -3,8 +3,8 @@ import { createCanonicalDate } from './engine/calendar-engine.js'
 
 export const MAX_INPUT_YEAR = 9999
 
-export function readDateLink(search) {
-  const params = new URLSearchParams(search)
+export function readDateLink(fragment) {
+  const params = new URLSearchParams(fragment.slice(1))
   const iso = params.get('date') ?? ''
   if (!/^(?:\d{4}|\+\d{6})-\d{2}-\d{2}$/.test(iso)) return null
 
@@ -29,8 +29,9 @@ export function readDateLink(search) {
 
 export function writeDateLink(address, { iso, time }) {
   const url = new URL(address)
-  url.searchParams.set('date', iso)
-  if (time) url.searchParams.set('time', time)
-  else url.searchParams.delete('time')
+  // The live host rejects query strings. A fragment stays in the browser.
+  const params = new URLSearchParams({ date: iso })
+  if (time) params.set('time', time)
+  url.hash = params.toString()
   return url
 }
