@@ -25,7 +25,7 @@ const ARABIC = {
   'Systems are grouped by universe. Canonical conversions, approximations and unresolved real-world mappings are identified separately.': 'تُجمع الأنظمة حسب العالم الخيالي، مع تمييز التحويلات الرسمية والتقريبات والروابط غير المحسومة بالعالم الحقيقي.',
   'About these results': 'حول هذه النتائج',
   'Astrology, zodiac traditions and symbolic date systems are cultural frameworks rather than astronomical measurements. Astronomy results elsewhere in this atlas describe calculated physical positions.': 'التنجيم وتقاليد الأبراج وأنظمة التاريخ الرمزية أطر ثقافية وليست قياسات فلكية. وتصف نتائج قسم السماء المواضع الفيزيائية المحسوبة.',
-  'Open source:': 'المصدر مفتوح:', 'View this project on GitHub': 'اعرض المشروع على GitHub', 'Like the tool?': 'أعجبتك الأداة؟', 'Support on Ko-fi': 'ادعم عبر Ko-fi',
+  'Project:': 'المشروع:', 'View this project on GitHub': 'اعرض المشروع على GitHub', 'Like the tool?': 'أعجبتك الأداة؟', 'Support on Ko-fi': 'ادعم عبر Ko-fi',
   'Dark view': 'الوضع الداكن', 'Light view': 'الوضع الفاتح', English: 'الإنجليزية', Arabic: 'العربية', 'Use current location': 'استخدم موقعك الحالي',
 
   'Gregorian & Western Solar': 'الميلادي والتقاويم الشمسية الغربية', 'Hijri / Islamic': 'الهجري / الإسلامي', 'Iranian & Zoroastrian': 'الإيراني والزرادشتي',
@@ -456,7 +456,13 @@ const PHRASES = {
 
 const originalText = new WeakMap()
 const originalAttributes = new WeakMap()
-const arabicDigits = new Intl.NumberFormat('ar-BH', { useGrouping: false })
+const englishPhrases = Object.entries(PHRASES).sort(([left], [right]) => right.length - left.length)
+const englishTerms = Object.entries(TERMS)
+  .sort(([left], [right]) => right.length - left.length)
+  .map(([english, arabic]) => {
+    const escaped = english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return [new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'gu'), arabic]
+  })
 
 function translateText(value) {
   const leading = value.match(/^\s*/)?.[0] ?? ''
@@ -466,28 +472,23 @@ function translateText(value) {
   const normalizedText = text.replace(/\s+/g, ' ')
 
   let translated = ARABIC_TEXT[normalizedText] ?? ARABIC_CASE_INSENSITIVE[normalizedText.toLocaleLowerCase('en')] ?? text
-  Object.entries(PHRASES).sort(([left], [right]) => right.length - left.length).forEach(([english, arabic]) => {
+  englishPhrases.forEach(([english, arabic]) => {
     translated = translated.replaceAll(english, arabic)
   })
-  Object.entries(TERMS).sort(([left], [right]) => right.length - left.length).forEach(([english, arabic]) => {
-    const escaped = english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    translated = translated.replace(
-      new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'gu'),
-      (_, prefix) => `${prefix}${arabic}`,
-    )
+  englishTerms.forEach(([pattern, arabic]) => {
+    translated = translated.replace(pattern, (_, prefix) => `${prefix}${arabic}`)
   })
   translated = translated
     .replace(/(\d+) systems?$/i, '$1 نظام')
     .replace(/(\d+) groups?/i, '$1 مجموعة')
     .replace(/(\d+) entries?/i, '$1 مدخل')
     .replace(/(\d+) properties?/i, '$1 خاصية')
-  translated = translated.replace(/\b(\d+)\b/g, (number) => arabicDigits.format(Number(number)))
+  translated = translated.replace(/\b\d+\b/g, (number) => number.replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[digit]))
   return `${leading}${translated}${trailing}`
 }
 
 export function localizeDocument(root, language) {
   const isArabic = language === 'ar'
-  document.title = isArabic ? 'أطلس التسلسل الزمني العالمي' : 'Universal Chronology Atlas'
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   let node = walker.nextNode()

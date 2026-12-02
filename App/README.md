@@ -130,6 +130,8 @@ Primary dates can be entered in either of two modes:
 
 Hour, minute, and location are optional. Time enables results such as the Four Pillars Hour Pillar, while time plus coordinates enables observer-dependent calculations such as the traditional planetary hour. The location field accepts coordinates and can request the browser's current location.
 
+After selecting **Explore Date**, copy the address from your browser to share that date and its optional UTC time. Coordinates are never added to the URL. Date-only links use 12:00 UTC for sky calculations, and browser Back and Forward restore previous date and time selections without coordinates.
+
 ## Interface
 
 The current interface includes:

@@ -1,7 +1,7 @@
 {
   "name": "Universal Chronology Atlas",
   "short_name": "Date Atlas",
-  "description": "Explore one date across calendars, chronologies, astronomy, cultural traditions, and fictional dating systems.",
+  "description": "Convert Gregorian and Bahrain Hijri dates, compare world calendars and historical eras, and explore the sky for any selected date in English or Arabic.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -9,7 +9,8 @@
   "background_color": "#08090c",
   "theme_color": "#101217",
   "lang": "en",
-  "dir": "auto",
+  "dir": "ltr",
+  "categories": ["education", "utilities"],
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

@@ -19,12 +19,15 @@ import {
   bahrainHijriToIso,
   getBahrainHijriDate,
   getBahrainHijriMonthLength,
+  getBahrainHijriMonthStart,
 } from './engine/bahrain-calendar'
 import { createUtcDate, formatIsoYear } from './engine/utc-date'
 import { getSymbol, symbolBadge } from './ui/symbols'
 import { localizeDocument } from './i18n'
+import { MAX_INPUT_YEAR, readDateLink, writeDateLink } from './date-link'
 
 const app = document.querySelector('#app')
+const englishTitle = document.title
 
 app.innerHTML = `
   <div class="page-shell">
@@ -60,12 +63,12 @@ app.innerHTML = `
               <label><input type="radio" name="date-system" value="hijri"><span>AH</span></label>
             </fieldset>
             <div class="date-controls">
-              <label class="date-field date-field--year"><span>Year <span class="required-marker" aria-hidden="true">*</span></span><input id="year-input" type="number" min="1" max="9999" inputmode="numeric" required></label>
+              <label class="date-field date-field--year"><span>Year <span class="required-marker" aria-hidden="true">*</span></span><input id="year-input" type="number" min="1" max="${MAX_INPUT_YEAR}" inputmode="numeric" aria-describedby="date-input-help" required></label>
               <label class="date-field date-field--month"><span>Month <span class="required-marker" aria-hidden="true">*</span></span><select id="month-input" required></select></label>
               <label class="date-field date-field--day"><span>Day <span class="required-marker" aria-hidden="true">*</span></span><select id="day-input" required></select></label>
               <label class="date-field date-field--time date-field--hour"><span>Hour</span><input id="hour-input" type="number" min="0" max="23" list="hour-options" inputmode="numeric" placeholder="—"></label>
               <label class="date-field date-field--time date-field--minute"><span>Minute</span><input id="minute-input" type="number" min="0" max="59" list="minute-options" inputmode="numeric" placeholder="—"></label>
-              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" inputmode="decimal" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span><span id="location-status" class="visually-hidden" aria-live="polite"></span><span id="location-error" class="field-error" aria-live="polite"></span></div>
+              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span><span id="location-status" class="visually-hidden" aria-live="polite"></span><span id="location-error" class="field-error" aria-live="polite"></span></div>
               <button type="submit">Explore Date</button>
             </div>
             <p id="date-input-help" class="input-guidance">Supported input years: 1–9999 CE or AH. Optional time is UTC; date-only sky calculations use 12:00 UTC.</p>
@@ -321,7 +324,7 @@ app.innerHTML = `
         <span class="github-mark" aria-hidden="true">
           <svg viewBox="0 0 19 19"><use href="/icons.svg#github-icon"></use></svg>
         </span>
-        <span class="footer-context">Open source:</span>
+        <span class="footer-context">Project:</span>
         <a href="https://github.com/kooheji/universal-date-atlas" target="_blank" rel="noopener noreferrer">View this project on GitHub</a>
       </div>
       <div class="footer-group footer-support">
@@ -339,6 +342,7 @@ const languageButtons = [...document.querySelectorAll('[data-language-value]')]
 function setTheme(theme, persist = true) {
   const selectedTheme = theme === 'light' ? 'light' : 'dark'
   document.documentElement.dataset.theme = selectedTheme
+  $('#atlas-theme-color').content = selectedTheme === 'light' ? '#f7f4ed' : '#101217'
   themeButtons.forEach((button) => {
     const isActive = button.dataset.themeValue === selectedTheme
     button.classList.toggle('is-active', isActive)
@@ -363,7 +367,7 @@ try {
 setTheme(initialTheme, false)
 themeButtons.forEach((button) => button.addEventListener('click', () => {
   setTheme(button.dataset.themeValue)
-  if (currentIso) exploreDate(currentIso)
+  mountSkyVisuals()
 }))
 
 let currentLanguage = 'en'
@@ -377,6 +381,7 @@ function setLanguage(language, persist = true) {
   currentLanguage = language === 'ar' ? 'ar' : 'en'
   document.documentElement.lang = currentLanguage
   document.documentElement.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr'
+  document.title = currentLanguage === 'ar' ? 'أطلس التسلسل الزمني العالمي — محوّل التواريخ' : englishTitle
   languageButtons.forEach((button) => {
     const isActive = button.dataset.languageValue === currentLanguage
     button.classList.toggle('is-active', isActive)
@@ -396,7 +401,8 @@ function setLanguage(language, persist = true) {
 setLanguage(currentLanguage, false)
 languageButtons.forEach((button) => button.addEventListener('click', () => {
   setLanguage(button.dataset.languageValue)
-  if (currentIso) exploreDate(currentIso)
+  validateLocation()
+  fitOverviewDateHeadlines()
 }))
 
 const form = $('#date-form')
@@ -423,6 +429,7 @@ let disposeSkyEarth = () => {}
 let disposeSkySeasons = () => {}
 let sigilModulePromise
 let overviewSigilsMounted = false
+let skyVisualRevision = 0
 const pendingPanelRenders = new Map()
 const heroDate =
   $('#hero-date')
@@ -513,6 +520,7 @@ async function mountOverviewSigils() {
 }
 
 function disposeSkyVisuals() {
+  skyVisualRevision += 1
   disposeSkyMoon()
   disposeSkySun()
   disposeSkyEarth()
@@ -526,9 +534,10 @@ function disposeSkyVisuals() {
 async function mountSkyVisuals() {
   if ($('#astronomy-section').hidden || !astronomyGrid.childElementCount) return
   disposeSkyVisuals()
+  const revision = skyVisualRevision
   try {
     const { mountRotatingSigil } = await loadSigilModule()
-    if ($('#astronomy-section').hidden) return
+    if (revision !== skyVisualRevision || $('#astronomy-section').hidden) return
     const mounts = [
       ['[data-sky-moon]', 'moon-globe'],
       ['[data-sky-sun]', 'sun-surface'],
@@ -868,27 +877,7 @@ function renderBahrainHijriMonth(
     weekday column the lunar month starts on.
   */
 
-  const firstDayIso =
-    bahrainHijriToIso(
-      year,
-      month,
-      1,
-    )
-
-
-  const [
-    firstYear,
-    firstMonth,
-    firstDay,
-  ] =
-    firstDayIso
-      .split('-')
-      .map(Number)
-
-
-  const firstWeekday =
-    createUtcDate(firstYear, firstMonth, firstDay)
-      .getUTCDay()
+  const firstWeekday = new Date(getBahrainHijriMonthStart(year, month)).getUTCDay()
 
 
   const daysInMonth =
@@ -952,7 +941,7 @@ function populateMonths(system, selectedMonth) {
 function populateDays(selectedDay = Number(dayInput.value) || 1) {
   const year = Number(yearInput.value)
   const month = Number(monthInput.value)
-  if (!Number.isInteger(year) || year < 1 || !month) return
+  if (!Number.isInteger(year) || year < 1 || year > MAX_INPUT_YEAR || !month) return
 
   const length = selectedSystem() === 'hijri'
     ? getBahrainHijriMonthLength(year, month)
@@ -960,26 +949,21 @@ function populateDays(selectedDay = Number(dayInput.value) || 1) {
 
   dayInput.innerHTML = Array.from({ length }, (_, index) => `<option value="${index + 1}">${index + 1}</option>`).join('')
   dayInput.value = String(Math.min(selectedDay, length))
+  if (currentLanguage === 'ar') localizeDocument(dayInput, currentLanguage)
 }
 
-function syncPickerFromIso(isoDate) {
-  if (selectedSystem() === 'hijri') {
-    try {
-      const hijri = getBahrainHijriDate(isoDate)
-      yearInput.value = hijri.year
-      populateMonths('hijri', hijri.month)
-      populateDays(hijri.day)
-      return
-    } catch {
-      const gregorianInput = systemInputs.find((input) => input.value === 'gregorian')
-      if (gregorianInput) gregorianInput.checked = true
-    }
-  }
+function syncPickerFromIso(isoDate, system) {
+  const { year, month, day } = system === 'hijri'
+    ? getBahrainHijriDate(isoDate)
+    : createCanonicalDate(isoDate)
+  if (year < 1 || year > MAX_INPUT_YEAR) return false
 
-  const [year, month, day] = isoDate.split('-').map(Number)
+  systemInputs.find((input) => input.value === system).checked = true
   yearInput.value = year
-  populateMonths('gregorian', month)
+  populateMonths(system, month)
   populateDays(day)
+  localizeDocument(form, currentLanguage)
+  return true
 }
 
 function pickerValueToIso() {
@@ -1053,7 +1037,9 @@ function formatUtcTime(date) {
 }
 
 function parseObserverCoordinates(value) {
-  const match = value.match(/^\s*([+-]?\d+(?:\.\d+)?)\s*[,،]\s*([+-]?\d+(?:\.\d+)?)\s*$/)
+  const normalized = value.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+    .replaceAll('٫', '.').replaceAll('−', '-')
+  const match = normalized.match(/^\s*([+-]?\d+(?:\.\d+)?)\s*[,،]\s*([+-]?\d+(?:\.\d+)?)\s*$/)
   if (!match) return null
 
   const latitude = Number(match[1])
@@ -1071,7 +1057,7 @@ function setFormError(message) {
 
 function validateSupportedYear() {
   const year = Number(yearInput.value)
-  const valid = Number.isInteger(year) && year >= 1 && year <= 9999
+  const valid = Number.isInteger(year) && year >= 1 && year <= MAX_INPUT_YEAR
   yearInput.setAttribute('aria-invalid', String(!valid))
   if (!valid) {
     const system = selectedSystem() === 'hijri' ? 'AH' : 'CE'
@@ -1505,12 +1491,10 @@ function skyGroup({ id, title, description, symbol, metrics, visual = '', wide =
   `
 }
 
-function renderAstronomy(data, location = '') {
+function renderAstronomy(data) {
   const locationContext = data.observer
     ? ` Observer coordinates: ${formatNumber(data.observer.latitude, 4)}°, ${formatNumber(data.observer.longitude, 4)}°.`
-    : location
-      ? ' The location could not be resolved; enter latitude and longitude as coordinates for observer-based calculations.'
-      : ''
+    : ''
   $('#astronomy-note').textContent = `Geocentric calculations evaluated at ${data.calculationTime}.${locationContext} Coordinates use the true ecliptic of date and J2000 constellation boundaries.`
 
   const event = (value) => value ? formatAstronomyEvent(value) : 'Unavailable'
@@ -1787,20 +1771,16 @@ function renderFiction(results) {
   $('#fiction-count').textContent = `${implemented} systems`
 }
 
-function exploreDate(value) {
-  if (!value) return
+function exploreDate(value, time = '', observer = null) {
   try {
     setFormError('')
-    const [year, month, day] = value.split('-').map(Number)
     const canonicalDate = createCanonicalDate(value)
+    const { year, month, day } = canonicalDate
     const results = convertAllCalendars(canonicalDate, CALENDARS)
     const facts = getDateFacts(year, month, day)
     const chronologies = getChronologyData({ year, month, day, dayOfYear: facts.dayOfYear, julianDay: facts.julianDay })
-    const timeSpecified = hourInput.value !== '' || minuteInput.value !== ''
-    const hour = timeSpecified ? Number(hourInput.value || 0) : 12
-    const minute = timeSpecified ? Number(minuteInput.value || 0) : 0
-    const location = locationInput.value.trim()
-    const observer = parseObserverCoordinates(location)
+    const timeSpecified = time !== ''
+    const [hour, minute] = timeSpecified ? time.split(':').map(Number) : [12, 0]
     const astronomy = getAstronomyData(year, month, day, { hour, minute, observer })
     const culture = getCulturalData({
       year,
@@ -1993,30 +1973,44 @@ if (bahrainHijri) {
     pendingPanelRenders.clear()
     pendingPanelRenders.set('calendar-section', () => renderCalendars(results))
     pendingPanelRenders.set('chronology-section', () => renderChronologies(chronologies, facts))
-    pendingPanelRenders.set('astronomy-section', () => renderAstronomy(astronomy, location))
+    pendingPanelRenders.set('astronomy-section', () => renderAstronomy(astronomy))
     pendingPanelRenders.set('culture-section', () => renderCulture(culture, facts.julianDay))
     pendingPanelRenders.set('fiction-section', () => {
       renderFiction(getFictionResults({ year, month, day, bahrainHijri }))
     })
     const activePanel = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.panel ?? 'overview'
     renderPanelIfNeeded(activePanel)
+    resultsStatus.textContent = `Results updated for ${formatGregorianDate(year, month, day)}.`
     localizeDocument(document, currentLanguage)
     fitOverviewDateHeadlines()
-    resultsStatus.textContent = `Results updated for ${formatGregorianDate(year, month, day)}.`
+    currentIso = value
+    return true
   } catch (error) {
     console.error(error)
     setFormError(error instanceof Error ? error.message : 'That date could not be processed.')
+    return false
   }
 }
 
 systemInputs.forEach((input) => {
   input.addEventListener('change', () => {
+    const requestedSystem = input.value
+    const otherSystem = systemInputs.find((candidate) => candidate !== input)
     try {
       setFormError('')
-      syncPickerFromIso(currentIso)
+      if (syncPickerFromIso(currentIso, requestedSystem)) {
+        yearInput.removeAttribute('aria-invalid')
+        return
+      }
+      const era = requestedSystem === 'hijri' ? 'AH' : 'CE'
+      setFormError(currentLanguage === 'ar'
+        ? `التاريخ المعروض خارج نطاق الإدخال من ١ إلى ٩٩٩٩ ${era}.`
+        : `The displayed date is outside the 1–9999 ${era} input range.`)
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'That date system is unavailable for this value.')
     }
+    otherSystem.checked = true
+    otherSystem.focus()
   })
 })
 
@@ -2091,8 +2085,13 @@ form.addEventListener('submit', (event) => {
     return
   }
   try {
-    currentIso = pickerValueToIso()
-    exploreDate(currentIso)
+    const iso = pickerValueToIso()
+    const time = hourInput.value === '' && minuteInput.value === '' ? '' :
+      [hourInput.value, minuteInput.value].map((part) => String(Number(part)).padStart(2, '0')).join(':')
+    const observer = parseObserverCoordinates(locationInput.value)
+    if (!exploreDate(iso, time, observer)) return
+    const address = writeDateLink(window.location.href, { iso, time })
+    if (address.href !== window.location.href) window.history.pushState(null, '', address)
   } catch (error) {
     setFormError(error instanceof Error ? error.message : 'That date could not be processed.')
   }
@@ -2106,8 +2105,22 @@ window.addEventListener('resize', () => {
 
 document.fonts?.ready.then(fitOverviewDateHeadlines)
 
-const today = new Date()
-currentIso = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-')
-syncPickerFromIso(currentIso)
+function loadDateFromAddress() {
+  const today = new Date()
+  const todayIso = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-')
+  const { iso, time } = readDateLink(window.location.search) ?? { iso: todayIso, time: '' }
+  const system = createCanonicalDate(iso).year > MAX_INPUT_YEAR ? 'hijri' : 'gregorian'
+  syncPickerFromIso(iso, system)
+  yearInput.removeAttribute('aria-invalid')
+  const [hour, minute] = time.split(':')
+  hourInput.value = hour || ''
+  minuteInput.value = minute || ''
+  locationInput.value = ''
+  validateLocation()
+  exploreDate(iso, time)
+}
+
 selectPanel('overview')
-exploreDate(currentIso)
+loadDateFromAddress()
+window.addEventListener('popstate', loadDateFromAddress)

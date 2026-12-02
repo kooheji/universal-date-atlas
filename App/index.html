@@ -5,19 +5,16 @@
 
     <!-- Basic -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Universal Chronology Atlas</title>
-    <meta name="description" content="Explore one date across calendars, chronologies, astronomy, cultural traditions, and fictional dating systems." />
+    <title>Universal Chronology Atlas — Calendar &amp; Date Converter</title>
+    <meta name="description" content="Convert Gregorian and Bahrain Hijri dates, compare world calendars and historical eras, and explore the sky for any selected date in English or Arabic." />
     <meta name="application-name" content="Universal Chronology Atlas" />
-    <meta name="author" content="kooheji.dev" />
-    <meta name="keywords" content="calendar converter, chronology, astronomy, historical calendars, cultural traditions, fictional calendars" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="Ahmed Alkooheji" />
+    <meta name="robots" content="max-image-preview:large" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Mobile / PWA -->
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#101217" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f7f4ed" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" id="atlas-theme-color" content="#101217" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -34,34 +31,28 @@
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-    <meta name="msapplication-TileColor" content="#101217" />
-    <meta name="msapplication-TileImage" content="/android-chrome-192x192.png" />
 
     <!-- Open Graph: Facebook, WhatsApp, Telegram, LinkedIn, Discord, Slack -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://uca.kooheji.dev/" />
     <meta property="og:site_name" content="Universal Chronology Atlas" />
-    <meta property="og:title" content="Universal Chronology Atlas — One date. Every system." />
-    <meta property="og:description" content="Explore one date across calendars, chronologies, astronomy, cultural traditions, and fictional dating systems." />
+    <meta property="og:title" content="Universal Chronology Atlas — Calendar &amp; Date Converter" />
+    <meta property="og:description" content="Convert Gregorian and Bahrain Hijri dates, compare world calendars and historical eras, and explore the sky for any selected date in English or Arabic." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="ar_BH" />
     <meta property="og:image" content="https://uca.kooheji.dev/og-image.png" />
-    <meta property="og:image:url" content="https://uca.kooheji.dev/og-image.png" />
-    <meta property="og:image:secure_url" content="https://uca.kooheji.dev/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Universal Chronology Atlas — One date. Every system." />
+    <meta property="og:image:alt" content="Universal Chronology Atlas beside a gold globe, lunar phases, and calendar symbols on a dark star chart." />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Universal Chronology Atlas — One date. Every system." />
-    <meta name="twitter:description" content="Explore one date across calendars, chronologies, astronomy, cultural traditions, and fictional dating systems." />
+    <meta name="twitter:title" content="Universal Chronology Atlas — Calendar &amp; Date Converter" />
+    <meta name="twitter:description" content="Convert Gregorian and Bahrain Hijri dates, compare world calendars and historical eras, and explore the sky for any selected date in English or Arabic." />
     <meta name="twitter:image" content="https://uca.kooheji.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="Universal Chronology Atlas — One date. Every system." />
+    <meta name="twitter:image:alt" content="Universal Chronology Atlas beside a gold globe, lunar phases, and calendar symbols on a dark star chart." />
 
-    <!-- Extra preview hints for crawlers and search engines -->
-    <meta name="thumbnail" content="https://uca.kooheji.dev/og-image.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -69,17 +60,18 @@
         "name": "Universal Chronology Atlas",
         "alternateName": "Date Atlas",
         "url": "https://uca.kooheji.dev/",
-        "description": "Explore one date across calendars, chronologies, astronomy, cultural traditions, and fictional dating systems.",
+        "description": "Convert Gregorian and Bahrain Hijri dates, compare world calendars and historical eras, and explore the sky for any selected date in English or Arabic.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": true,
         "inLanguage": ["en", "ar"],
         "image": "https://uca.kooheji.dev/og-image.png",
-        "creator": {
-          "@type": "Organization",
-          "name": "kooheji.dev",
-          "url": "https://kooheji.dev/"
+        "author": {
+          "@type": "Person",
+          "name": "Ahmed Alkooheji",
+          "url": "https://kooheji.dev/",
+          "sameAs": "https://github.com/kooheji"
         }
       }
     </script>
@@ -89,8 +81,8 @@
     <div id="app">
       <main>
         <header>
-          <p>Universal Chronology Atlas</p>
-          <h1>One date. Every system.</h1>
+          <h1>Universal Chronology Atlas</h1>
+          <p>One date. Every system.</p>
           <p>Explore a date across Gregorian and regional calendars, historical chronologies, astronomy, cultural traditions, and clearly labelled fictional dating systems.</p>
         </header>
         <section>
@@ -105,6 +97,7 @@
           <h2>English and Arabic</h2>
           <p>The Atlas supports English, Arabic, right-to-left layout, light and dark themes, keyboard navigation, and responsive screens.</p>
         </section>
+        <footer>Created by <a href="https://kooheji.dev/">Ahmed Alkooheji</a>. <a href="https://github.com/kooheji/universal-date-atlas">View the project on GitHub</a>.</footer>
       </main>
     </div>
     <noscript>This interactive atlas requires JavaScript, but its purpose and supported date systems are described above.</noscript>
