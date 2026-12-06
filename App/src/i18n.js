@@ -26,7 +26,7 @@ const ARABIC = {
   'Systems are grouped by universe. Canonical conversions, approximations and unresolved real-world mappings are identified separately.': 'تُجمع الأنظمة حسب العالم الخيالي، مع تمييز التحويلات الرسمية والتقريبات والروابط غير المحسومة بالعالم الحقيقي.',
   'About these results': 'حول هذه النتائج',
   'Astrology, zodiac traditions and symbolic date systems are cultural frameworks rather than astronomical measurements. Astronomy results elsewhere in this atlas describe calculated physical positions.': 'التنجيم وتقاليد الأبراج وأنظمة التاريخ الرمزية أطر ثقافية وليست قياسات فلكية. وتصف نتائج قسم السماء المواضع الفيزيائية المحسوبة.',
-  'Project:': 'المشروع:', 'View this project on GitHub': 'اعرض المشروع على GitHub', 'Like the tool?': 'أعجبتك الأداة؟', 'Support on Ko-fi': 'ادعم عبر Ko-fi',
+  'Project:': 'المشروع:', 'View this project on GitHub': 'اعرض المشروع على GitHub',
   'Dark view': 'الوضع الداكن', 'Light view': 'الوضع الفاتح', English: 'الإنجليزية', Arabic: 'العربية', 'Use current location': 'استخدم موقعك الحالي',
 
   'Gregorian & Western Solar': 'الميلادي والتقاويم الشمسية الغربية', 'Hijri / Islamic': 'الهجري / الإسلامي', 'Iranian & Zoroastrian': 'الإيراني والزرادشتي',

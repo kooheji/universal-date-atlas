@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Simplified the bilingual footer and added a reproducible ZIP of the self-hosted site with dependency notices.
+
 ## 0.1.2 — 2026-12-02
 
 - Fixed the clipped Explore Date button on short desktop windows. The form now reflows using the available width in English and Arabic.

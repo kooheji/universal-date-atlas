@@ -63,7 +63,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-GitHub Actions runs the engine tests, production build, and Chromium browser suite on pushes and pull requests.
+GitHub Actions runs the engine tests, production build, and Chromium browser suite on pushes and pull requests. From the repository root, run `python3 tools/package_site.py v0.1.3` to package that exact tag for self-hosting. The ZIP includes the built site, `third-party-licenses.md`, and supplemental dependency license texts in `third-party/`.
 
 ## Project structure
 

@@ -328,10 +328,6 @@ app.innerHTML = `
         <span class="footer-context">Project:</span>
         <a href="https://github.com/kooheji/universal-date-atlas" target="_blank" rel="noopener noreferrer">View this project on GitHub</a>
       </div>
-      <div class="footer-group footer-support">
-        <span class="footer-context">Like the tool?</span>
-        <a class="support-link" href="https://ko-fi.com/kooheji" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
-      </div>
     </footer>
   </div>
 `

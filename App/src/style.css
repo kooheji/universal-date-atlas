@@ -281,15 +281,6 @@ button { cursor: pointer; }
   fill: currentColor;
 }
 
-.support-link {
-  padding: 7px 12px;
-  border: 1px solid #53482f;
-  border-radius: 999px;
-  line-height: 1;
-}
-
-.footer-group .support-link:hover { border-color: var(--accent); text-decoration: none; }
-
 .atlas-panel {
   padding: 28px 36px 36px;
 }
@@ -1769,7 +1760,6 @@ button { cursor: pointer; }
   .atlas-footer { gap: 10px; padding-inline: 12px; }
   .footer-context { display: none; }
   .footer-group:first-child a { max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .support-link { padding: 6px 9px; }
 }
 
 @media (max-height: 650px) and (min-width: 761px) {
