@@ -1,5 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
-import { createUtcDate } from './utc-date.js'
+import { copticDate } from './coptic-calendar.js'
+import { assertCivilDate, createUtcDate, formatIsoYear } from './utc-date.js'
 
 
 const DAY_MS = 86400000
@@ -295,11 +296,14 @@ const REVISED_JULIAN_EPOCH_OFFSET =
   daysBeforeGregorianYear(1923) - daysBeforeRevisedJulianYear(1923)
 
 export function getRevisedJulianDate(year, month, day) {
+  assertCivilDate(year, month, day)
   const absoluteDay = daysBeforeGregorianYear(year) + dayOfGregorianYear(year, month, day)
   const revisedDay = absoluteDay - REVISED_JULIAN_EPOCH_OFFSET
 
   let low = 1
-  let high = 10001
+  if (year < 1) throw new RangeError('Revised Julian conversion requires a positive CE year')
+  let high = year + 2
+  while (daysBeforeRevisedJulianYear(high) < revisedDay) high *= 2
 
   while (low + 1 < high) {
     const middle = Math.floor((low + high) / 2)
@@ -402,7 +406,7 @@ function getISOWeekDate(
       originalWeekday,
 
     formatted:
-      `${isoYear}-W${String(
+      `${formatIsoYear(isoYear)}-W${String(
         week,
       ).padStart(
         2,
@@ -1250,6 +1254,7 @@ export function getChronologyData({
   julianDay,
 }) {
 
+  assertCivilDate(year, month, day)
   const jdn =
     Math.floor(
       julianDay +
@@ -1293,7 +1298,7 @@ export function getChronologyData({
 
 
   const roman =
-    getRomanAUC(year)
+    getRomanAUC(julian.year)
 
 
   const byzantine =
@@ -1326,35 +1331,7 @@ export function getChronologyData({
     )
 
 
-  const date =
-    makeUTCDate(
-      year,
-      month,
-      day,
-    )
-
-
-  const calendarEraYear = (calendar) => {
-    const formatter =
-      new Intl.DateTimeFormat(
-        `en-US-u-ca-${calendar}`,
-        {
-          year: 'numeric',
-          timeZone: 'UTC',
-        },
-      )
-
-    const yearPart =
-      formatter
-        .formatToParts(date)
-        .find((part) => part.type === 'year')
-
-    return Number(yearPart?.value.replaceAll(',', ''))
-  }
-
-
-  const copticYear =
-    calendarEraYear('coptic')
+  const coptic = copticDate({ year, month, day })
 
 
   const alexandrianNewYearPassed =
@@ -1451,7 +1428,7 @@ export function getChronologyData({
         'ISO Ordinal Date',
 
       value:
-        `${year}-${String(
+        `${formatIsoYear(year)}-${String(
           dayOfYear,
         ).padStart(
           3,
@@ -1606,7 +1583,7 @@ export function getChronologyData({
         roman.meta,
 
       description:
-        'Year count from the traditional Varro date for the founding of Rome.',
+        'Varro epoch of 753 BCE, using the Julian calendar year.',
     },
 
 
@@ -1697,7 +1674,7 @@ export function getChronologyData({
       name: 'Unix Time / Unix Epoch',
       value: `${unix.seconds.toLocaleString('en-US')} seconds`,
       meta: 'At 00:00 UTC',
-      description: 'Elapsed seconds from 1 January 1970 at 00:00 UTC.',
+      description: 'At 00:00 UTC on the selected date, in seconds since 1 January 1970.',
     },
 
 
@@ -1719,7 +1696,7 @@ export function getChronologyData({
       name: 'GPS Week',
       value: gps.week === null ? 'Before GPS epoch' : `GPS Week ${gps.week}`,
       meta: gps.meta,
-      description: 'Continuous week count from the GPS epoch of 6 January 1980.',
+      description: 'Civil weeks since 6 January 1980, without GPS clock offsets.',
     },
 
 
@@ -1730,7 +1707,7 @@ export function getChronologyData({
       name: 'GPS Day',
       value: gps.dayOfWeek === null ? 'Before GPS epoch' : `GPS Day ${gps.dayOfWeek}`,
       meta: gps.dayOfWeek === null ? gps.meta : 'Sunday = day 0',
-      description: 'Day position within the current GPS week.',
+      description: 'Civil day in the GPS week. Sunday is day 0.',
     },
 
 
@@ -1739,9 +1716,9 @@ export function getChronologyData({
       badge: 'ERA',
       family: 'Hellenistic',
       name: 'Seleucid Era',
-      value: `${year + (julian.month >= 10 ? 312 : 311)} SE`,
-      meta: 'Proleptic Macedonian-style reckoning',
-      description: 'Year count from the Seleucid epoch using an autumn new-year reference.',
+      value: `${julian.year + (julian.month >= 10 ? 312 : 311)} SE`,
+      meta: 'West Syrian reference',
+      description: 'West Syrian reckoning beginning on 1 October 312 BCE in the Julian calendar.',
     },
 
 
@@ -1794,7 +1771,7 @@ export function getChronologyData({
       badge: 'ERA',
       family: 'Coptic',
       name: 'Diocletian / Era of Martyrs',
-      value: `${copticYear} AM`,
+      value: coptic ? `${coptic.eraYear} AM` : 'Before the Era of Martyrs',
       meta: 'Coptic Anno Martyrum era',
       description: 'Year count from the Diocletian epoch beginning in 284 CE.',
     },

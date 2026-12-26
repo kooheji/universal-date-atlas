@@ -2,12 +2,15 @@ import './style.css'
 import './responsive.css'
 import './light-theme.css'
 import './rtl.css'
+import { setupCredits } from './ui/credits'
+import { setupInteractions } from './ui/interactions'
+import { setupPageNavigation } from './ui/page-navigation'
 
 import { CALENDARS } from './data/calendars'
 import { createCanonicalDate, convertAllCalendars } from './engine/calendar-engine'
 import { getDateFacts } from './engine/date-facts'
-import { getAstronomyData } from './engine/astronomy-engine'
-import { getCulturalData } from './engine/cultural-engine'
+import { getAstronomyData, getOverviewMoonPhase } from './engine/astronomy-engine'
+import { getCulturalData, getMayaData } from './engine/cultural-engine'
 import { getFictionResults } from './engine/fiction-engine'
 import { FICTION_GROUP_ORDER } from './data/fiction-registry'
 import { getChronologyData } from './engine/chronology-engine'
@@ -22,21 +25,38 @@ import {
   getBahrainHijriMonthStart,
 } from './engine/bahrain-calendar'
 import { createUtcDate, formatIsoYear } from './engine/utc-date'
+import { setupArtwork } from './ui/artwork'
 import { getSymbol, symbolBadge } from './ui/symbols'
-import { localizeDocument } from './i18n'
+// Keep the large glossary off the English startup path. A failed download
+// never switches the document direction or discards the current calculation.
+let localizeDocument = () => {}
+let dictionary
+function prepareArabic() {
+  dictionary ??= import('./i18n').then(module => {
+    localizeDocument = module.localizeDocument
+    return true
+  }).catch(() => {
+    dictionary = null
+    return false
+  })
+  return dictionary
+}
 import { MAX_INPUT_YEAR, readDateLink, writeDateLink } from './date-link'
 
 const app = document.querySelector('#app')
 const englishTitle = document.title
+const englishDescription = document.querySelector('meta[name="description"]').content
 
 app.innerHTML = `
   <div class="page-shell">
-  <main class="site">
+  <main class="site" tabindex="-1">
     <header class="atlas-header">
       <div class="header-utilities">
-        <a class="tool-badge" href="https://kooheji.dev" target="_blank" rel="noopener">a kooheji.dev tool</a>
-        <div class="header-switches" aria-label="Display preferences">
-          <div class="compact-switch" aria-label="Colour theme">
+        <div class="header-switches" role="group" aria-label="Display preferences">
+          <button class="compact-switch-button motion-switch" id="motion-toggle" type="button" aria-pressed="true" aria-label="Animate artwork" title="Animate artwork">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M7 5l11 7-11 7Z"/></svg>
+          </button>
+          <div class="compact-switch" role="group" aria-label="Colour theme">
             <button class="compact-switch-button is-active" type="button" data-theme-value="dark" aria-label="Dark view" aria-pressed="true" title="Dark view">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.7 8.7 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path></svg>
             </button>
@@ -44,37 +64,37 @@ app.innerHTML = `
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
             </button>
           </div>
-          <div class="compact-switch compact-switch--language" aria-label="Language">
-            <button class="compact-switch-button is-active" type="button" data-language-value="en" aria-label="English" aria-pressed="true">EN</button>
-            <button class="compact-switch-button" type="button" data-language-value="ar" aria-label="Arabic" aria-pressed="false">AR</button>
+          <div class="compact-switch compact-switch--language" role="group" aria-label="Language">
+            <button class="compact-switch-button is-active" type="button" data-language-value="en" aria-label="English" aria-pressed="true" lang="en">EN</button>
+            <button class="compact-switch-button" type="button" data-language-value="ar" aria-label="العربية" aria-pressed="false" lang="ar">عربي</button>
           </div>
         </div>
       </div>
       <div class="hero">
-        <p class="eyebrow">UNIVERSAL CHRONOLOGY ATLAS</p>
-        <h1>One date. <span>Every system.</span></h1>
-        <p class="hero-description">Explore a single day across calendars, chronologies, astronomy, culture, history and fiction.</p>
+        <p class="eyebrow">Universal Chronology Atlas</p>
+        <h1>Compare <span>calendars</span></h1>
       </div>
 
       <section class="date-search" aria-label="Date explorer">
-          <form id="date-form">
+          <form id="date-form" novalidate>
             <div class="date-controls">
               <fieldset class="calendar-choice">
                 <legend>Date system</legend>
-                <label><input type="radio" name="date-system" value="gregorian" checked><span>CE</span></label>
-                <label><input type="radio" name="date-system" value="hijri"><span>AH</span></label>
+                <label><input type="radio" name="date-system" value="gregorian" aria-label="CE · Gregorian" checked><span>CE</span></label>
+                <label><input type="radio" name="date-system" value="hijri" aria-label="AH · Bahrain Hijri"><span>AH</span></label>
               </fieldset>
-              <label class="date-field date-field--year"><span>Year <span class="required-marker" aria-hidden="true">*</span></span><input id="year-input" type="number" min="1" max="${MAX_INPUT_YEAR}" inputmode="numeric" aria-describedby="date-input-help" required></label>
+              <label class="date-field date-field--year"><span>Year <span class="required-marker" aria-hidden="true">*</span></span><input id="year-input" type="number" min="1" max="${MAX_INPUT_YEAR}" inputmode="numeric" aria-describedby="date-input-help form-error" required></label>
               <label class="date-field date-field--month"><span>Month <span class="required-marker" aria-hidden="true">*</span></span><select id="month-input" required></select></label>
-              <label class="date-field date-field--day"><span>Day <span class="required-marker" aria-hidden="true">*</span></span><select id="day-input" required></select></label>
-              <label class="date-field date-field--time date-field--hour"><span>Hour</span><input id="hour-input" type="number" min="0" max="23" list="hour-options" inputmode="numeric" placeholder="—"></label>
-              <label class="date-field date-field--time date-field--minute"><span>Minute</span><input id="minute-input" type="number" min="0" max="59" list="minute-options" inputmode="numeric" placeholder="—"></label>
-              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span><span id="location-status" class="visually-hidden" aria-live="polite"></span></div>
+              <label class="date-field date-field--day"><span>Day <span class="required-marker" aria-hidden="true">*</span></span><select id="day-input" aria-describedby="form-error" required></select></label>
+              <label class="date-field date-field--time date-field--hour"><span>Hour (UTC)</span><input id="hour-input" aria-describedby="form-error date-input-help" type="number" min="0" max="23" list="hour-options" inputmode="numeric" placeholder="—"></label>
+              <label class="date-field date-field--time date-field--minute"><span>Minute</span><input id="minute-input" aria-describedby="form-error date-input-help" type="number" min="0" max="59" list="minute-options" inputmode="numeric" placeholder="—"></label>
+              <div class="date-field date-field--location"><label for="location-input">Coordinates</label><span class="location-control"><input id="location-input" type="text" autocomplete="off" placeholder="26.22, 50.58" aria-describedby="location-help location-error"><button id="use-location" class="location-button" type="button" aria-label="Use current location" title="Use current location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></button></span></div>
               <button type="submit">Explore Date</button>
             </div>
+            <p id="location-status" class="input-guidance" role="status"></p>
             <p id="location-error" class="input-guidance field-error" aria-live="polite"></p>
-            <p id="date-input-help" class="input-guidance">Supported input years: 1–9999 CE or AH. Optional time is UTC; date-only sky calculations use 12:00 UTC.</p>
-            <p id="location-help" class="input-guidance">Coordinates only: enter latitude, longitude (for example 26.22, 50.58). City names are not supported.</p>
+            <p id="date-input-help" class="input-guidance">Years 1–9999 CE or AH. Sky defaults to noon UTC.</p>
+            <p id="location-help" class="input-guidance">Optional latitude, longitude (26.22, 50.58). Coordinates stay out of shared links.</p>
             <p id="form-error" class="form-error" role="alert" hidden></p>
             <datalist id="hour-options">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"></option>`).join('')}</datalist>
             <datalist id="minute-options">${Array.from({ length: 60 }, (_, minute) => `<option value="${minute}"></option>`).join('')}</datalist>
@@ -280,13 +300,13 @@ app.innerHTML = `
 </section>
 
       <section id="calendar-section" class="atlas-panel" role="tabpanel" aria-labelledby="tab-calendars" tabindex="0" hidden>
-        <div class="section-heading"><div><span class="section-label">CALENDARS</span><h2>Same day. Different systems.</h2><p class="section-description">Each result identifies whether it is a standard conversion, calculated model, era, cycle, reconstruction or reference.</p></div><div id="calendar-count" class="count"></div></div>
+        <div class="section-heading"><div><span class="section-label">CALENDARS</span><h2>Calendar conversions</h2><p class="section-description">Each result identifies whether it is a standard conversion, calculated model, era, cycle, reconstruction or reference.</p></div><div id="calendar-count" class="count"></div></div>
         <div id="calendar-grid" class="calendar-grid"></div>
       </section>
 
       <section id="chronology-section" class="atlas-panel" role="tabpanel" aria-labelledby="tab-chronology" tabindex="0" hidden>
         <div class="section-heading">
-          <div><span class="section-label">CHRONOLOGY</span><h2>Different ways of numbering time.</h2><p class="section-description">Era systems, continuous day counts, scientific dating systems and historical ways of numbering time.</p></div>
+          <div><span class="section-label">CHRONOLOGY</span><h2>Day counts and eras</h2><p class="section-description">Day counts and Unix time use 00:00 UTC. Sky uses the selected time or noon UTC.</p></div>
           <div id="chronology-count" class="count"></div>
         </div>
         <div id="chronology-grid" class="calendar-grid"></div>
@@ -294,7 +314,7 @@ app.innerHTML = `
 
       <section id="astronomy-section" class="atlas-panel" role="tabpanel" aria-labelledby="tab-sky" tabindex="0" hidden>
         <div class="section-heading">
-          <div><span class="section-label">SKY</span><h2>The sky on this date.</h2><p id="astronomy-note" class="section-description"></p></div>
+          <div><span class="section-label">SKY</span><h2>The sky on this date</h2><p id="astronomy-note" class="section-description"></p></div>
           <div class="count">5 groups · 33 properties</div>
         </div>
         <div id="astronomy-grid" class="sky-groups"></div>
@@ -302,7 +322,7 @@ app.innerHTML = `
 
       <section id="culture-section" class="atlas-panel" role="tabpanel" aria-labelledby="tab-traditions" tabindex="0" hidden>
         <div class="section-heading">
-          <div><span class="section-label">TRADITIONS</span><h2>How traditions describe this date.</h2><p class="section-description">Astrological, historical, religious, folkloric and modern-esoteric systems are identified explicitly and kept separate from astronomical observations.</p></div>
+          <div><span class="section-label">TRADITIONS</span><h2>Cultural and symbolic readings</h2><p class="section-description">Astrological, historical, religious, folkloric and modern-esoteric systems are identified explicitly and kept separate from astronomical observations.</p></div>
           <div id="culture-count" class="count"></div>
         </div>
         <div id="culture-grid" class="culture-grid"></div>
@@ -311,7 +331,15 @@ app.innerHTML = `
 
       <section id="fiction-section" class="atlas-panel" role="tabpanel" aria-labelledby="tab-fiction" tabindex="0" hidden>
         <div class="section-heading">
-          <div><span class="section-label">FICTIONAL CHRONOLOGIES</span><h2>Across imagined histories and worlds.</h2><p class="section-description">Systems are grouped by universe. Canonical conversions, approximations and unresolved real-world mappings are identified separately.</p></div>
+          <div>
+            <span class="section-label">FICTIONAL CHRONOLOGIES</span>
+            <h2>Dates in fictional worlds</h2>
+            <p class="section-description">The Atlas maps fictional timelines to Earth dates, grouped by universe.</p>
+            <p class="fiction-notice">
+              <strong id="fiction-status"></strong>
+              <button type="button" id="fiction-credits-open" aria-haspopup="dialog" aria-controls="atlas-credits"></button>
+            </p>
+          </div>
           <div id="fiction-count" class="count"></div>
         </div>
         <div id="fiction-grid" class="culture-grid fiction-grid"></div>
@@ -321,24 +349,32 @@ app.innerHTML = `
   </main>
 
     <footer class="atlas-footer" aria-label="Project links">
+      <p id="credits-disclaimer"></p>
+      <a class="tool-badge" href="https://kooheji.dev" target="_blank" rel="noopener noreferrer">a kooheji.dev tool</a>
+      <button type="button" id="credits-open" aria-haspopup="dialog" aria-controls="atlas-credits"></button>
       <div class="footer-group">
-        <span class="github-mark" aria-hidden="true">
-          <svg viewBox="0 0 19 19"><use href="/icons.svg#github-icon"></use></svg>
-        </span>
-        <span class="footer-context">Project:</span>
-        <a href="https://github.com/kooheji/universal-date-atlas" target="_blank" rel="noopener noreferrer">View this project on GitHub</a>
+        <a class="footer-github" href="https://github.com/kooheji/universal-date-atlas" target="_blank" rel="noopener noreferrer">View this project on GitHub</a>
       </div>
     </footer>
+    <button id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 4h14M6 14l6-6 6 6M12 8v12" />
+      </svg>
+    </button>
   </div>
 `
 
 const $ = (selector) => document.querySelector(selector)
+let interactions
 const themeButtons = [...document.querySelectorAll('[data-theme-value]')]
 const languageButtons = [...document.querySelectorAll('[data-language-value]')]
 
 function setTheme(theme, persist = true) {
   const selectedTheme = theme === 'light' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = selectedTheme
+  if (document.documentElement.dataset.theme !== selectedTheme) {
+    interactions?.fadeTheme(selectedTheme)
+    document.documentElement.dataset.theme = selectedTheme
+  }
   $('#atlas-theme-color').content = selectedTheme === 'light' ? '#f7f4ed' : '#101217'
   themeButtons.forEach((button) => {
     const isActive = button.dataset.themeValue === selectedTheme
@@ -364,9 +400,10 @@ try {
 setTheme(initialTheme, false)
 themeButtons.forEach((button) => button.addEventListener('click', () => {
   setTheme(button.dataset.themeValue)
-  mountSkyVisuals()
+  interactions.sync('theme')
 }))
 
+const displayCredits = setupCredits()
 let currentLanguage = 'en'
 try {
   currentLanguage = localStorage.getItem('atlas-language') === 'ar' ? 'ar' : 'en'
@@ -378,13 +415,18 @@ function setLanguage(language, persist = true) {
   currentLanguage = language === 'ar' ? 'ar' : 'en'
   document.documentElement.lang = currentLanguage
   document.documentElement.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr'
+  document.querySelector('meta[name="description"]').content = currentLanguage === 'ar'
+    ? 'حوّل التواريخ بين التقويم الميلادي والتقويم الهجري المحسوب للبحرين، وقارن تقاويم العالم والحقب التاريخية واستكشف السماء في تاريخ تختاره.'
+    : englishDescription
   document.title = currentLanguage === 'ar' ? 'أطلس التسلسل الزمني العالمي — محوّل التواريخ' : englishTitle
   languageButtons.forEach((button) => {
     const isActive = button.dataset.languageValue === currentLanguage
     button.classList.toggle('is-active', isActive)
     button.setAttribute('aria-pressed', String(isActive))
   })
-  localizeDocument(document, currentLanguage)
+  localizeDocument(app, currentLanguage)
+  displayCredits(currentLanguage)
+  interactions?.sync('language')
 
   if (persist) {
     try {
@@ -395,11 +437,28 @@ function setLanguage(language, persist = true) {
   }
 }
 
-setLanguage(currentLanguage, false)
-languageButtons.forEach((button) => button.addEventListener('click', () => {
-  setLanguage(button.dataset.languageValue)
-  validateLocation()
-}))
+const languageFailure = 'تعذّر تحميل العربية. حاول مرة أخرى. Arabic could not load. Please try again.'
+let requestLanguage = 0
+const failedStartup = currentLanguage === 'ar' && !(await prepareArabic())
+setLanguage(failedStartup ? 'en' : currentLanguage, false)
+languageButtons.forEach(button => {
+  if (button.dataset.languageValue === 'ar') {
+    button.addEventListener('focus', prepareArabic)
+    button.addEventListener('pointerenter', prepareArabic)
+  }
+  button.addEventListener('click', async () => {
+    const ticket = ++requestLanguage
+    const language = button.dataset.languageValue
+    if (language === 'ar' && !(await prepareArabic())) {
+      if (ticket === requestLanguage) setFormError(languageFailure)
+      return
+    }
+    if (ticket !== requestLanguage) return
+    if (formError.textContent === languageFailure) setFormError('')
+    setLanguage(language)
+    validateLocation()
+  })
+})
 
 const form = $('#date-form')
 const yearInput = $('#year-input')
@@ -419,13 +478,7 @@ const chronologyGrid = $('#chronology-grid')
 const astronomyGrid = $('#astronomy-grid')
 const cultureGrid = $('#culture-grid')
 const fictionGrid = $('#fiction-grid')
-let disposeSkyMoon = () => {}
-let disposeSkySun = () => {}
-let disposeSkyEarth = () => {}
-let disposeSkySeasons = () => {}
-let sigilModulePromise
-let overviewSigilsMounted = false
-let skyVisualRevision = 0
+const refreshArtwork = setupArtwork($('#motion-toggle'))
 const pendingPanelRenders = new Map()
 const heroDate =
   $('#hero-date')
@@ -476,59 +529,6 @@ const hijriMonthSubtitle =
   $('#hijri-month-subtitle')
 const tabs = [...document.querySelectorAll('.atlas-tab:not(:disabled)')]
 const panels = [...document.querySelectorAll('.atlas-panel')]
-
-function loadSigilModule() {
-  sigilModulePromise ??= import('./ui/rotating-sigil')
-  return sigilModulePromise
-}
-
-async function mountOverviewSigils() {
-  if (overviewSigilsMounted) return
-  overviewSigilsMounted = true
-  try {
-    const { mountRotatingSigil } = await loadSigilModule()
-    document.querySelectorAll('[data-sigil]').forEach((element) => {
-      mountRotatingSigil(element, element.dataset.sigil)
-    })
-  } catch (error) {
-    overviewSigilsMounted = false
-    console.warn('Overview WebGL artwork could not be loaded.', error)
-  }
-}
-
-function disposeSkyVisuals() {
-  skyVisualRevision += 1
-  disposeSkyMoon()
-  disposeSkySun()
-  disposeSkyEarth()
-  disposeSkySeasons()
-  disposeSkyMoon = () => {}
-  disposeSkySun = () => {}
-  disposeSkyEarth = () => {}
-  disposeSkySeasons = () => {}
-}
-
-async function mountSkyVisuals() {
-  if ($('#astronomy-section').hidden || !astronomyGrid.childElementCount) return
-  disposeSkyVisuals()
-  const revision = skyVisualRevision
-  try {
-    const { mountRotatingSigil } = await loadSigilModule()
-    if (revision !== skyVisualRevision || $('#astronomy-section').hidden) return
-    const mounts = [
-      ['[data-sky-moon]', 'moon-globe'],
-      ['[data-sky-sun]', 'sun-surface'],
-      ['[data-sky-earth]', 'earth-globe'],
-      ['[data-sky-seasons]', 'storm-cloud'],
-    ].map(([selector, kind]) => {
-      const stage = astronomyGrid.querySelector(selector)
-      return stage ? mountRotatingSigil(stage, kind) : () => {}
-    })
-    ;[disposeSkyMoon, disposeSkySun, disposeSkyEarth, disposeSkySeasons] = mounts
-  } catch (error) {
-    console.warn('Sky WebGL artwork could not be loaded.', error)
-  }
-}
 
 const GREGORIAN_MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -669,63 +669,24 @@ function buildMonthCells({
   return cells
 }
 
-function renderMonthGrid(
-  container,
-  cells,
-) {
-
-  container.innerHTML = `
-
-    ${WEEKDAY_SHORT
-      .map(
-        (weekday, weekdayIndex) => `
-          <div class="month-weekday ${weekdayIndex >= 5 ? 'month-weekday--weekend' : ''}">
-            ${weekday}
-          </div>
-        `,
-      )
-      .join('')}
-
-
-    ${cells
-      .map((cell, cellIndex) => {
-
-        const classes = [
-          'month-day',
-
-          cell.adjacent
-            ? 'month-day--adjacent'
-            : '',
-
-          cell.selected
-            ? 'month-day--selected'
-            : '',
-
-          cellIndex % 7 >= 5
-            ? 'month-day--weekend'
-            : '',
-
-        ]
-          .filter(Boolean)
-          .join(' ')
-
-
-        return `
-
-          <div class="${classes}">
-
-            <span class="month-day-number">
-              ${cell.day}
-            </span>
-
-          </div>
-
-        `
-
-      })
-      .join('')}
-
-  `
+function renderMonthGrid(container, cells) {
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  const headers = WEEKDAY_SHORT.map((day, i) =>
+    `<div role="columnheader" aria-label="${weekdays[i]}" class="month-weekday${i >= 5 ? ' month-weekday--weekend' : ''}">${day}</div>`)
+  const rows = []
+  for (let i = 0; i < cells.length; i += 7) {
+    const week = cells.slice(i, i + 7).map(({ adjacent, selected, day }, column) => {
+      const classes = ['month-day', adjacent && 'month-day--adjacent', selected && 'month-day--selected',
+        column >= 5 && 'month-day--weekend'].filter(Boolean).join(' ')
+      const context = adjacent ? ` aria-label="${day}, ${adjacent} month"` : ''
+      return `<div role="cell" class="${classes}"${selected ? ' aria-current="date"' : ''}${context}>
+        <span class="month-day-number">${day}</span></div>`
+    })
+    rows.push(`<div class="month-row" role="row">${week.join('')}</div>`)
+  }
+  container.setAttribute('role', 'table')
+  container.setAttribute('aria-labelledby', container.id.replace('-grid', '-title'))
+  container.innerHTML = `<div class="month-row" role="row">${headers.join('')}</div>${rows.join('')}`
 }
 
 function renderGregorianMonth({
@@ -902,11 +863,12 @@ function renderBahrainHijriMonth(
 hijriMonthTitle.textContent =
   `${HIJRI_MONTHS[
     month - 1
-  ]} ${year}`
+  ]} ${hijri.eraYear} ${hijri.era}`
 
 
-  hijriMonthSubtitle.textContent =
-    'Al Zubarah & Bahrain calculated lunar month'
+  hijriMonthSubtitle.textContent = hijri.era === 'BH'
+    ? 'Before Hijra (BH). Calculated extension before 1 AH.'
+    : 'Calculated date. The official announcement may differ.'
 }
 
 function populateMonths(system, selectedMonth) {
@@ -915,7 +877,7 @@ function populateMonths(system, selectedMonth) {
   monthInput.value = String(selectedMonth)
 }
 
-function populateDays(selectedDay = Number(dayInput.value) || 1) {
+function populateDays(selectedDay = Number(dayInput.value)) {
   const year = Number(yearInput.value)
   const month = Number(monthInput.value)
   if (!Number.isInteger(year) || year < 1 || year > MAX_INPUT_YEAR || !month) return
@@ -925,7 +887,11 @@ function populateDays(selectedDay = Number(dayInput.value) || 1) {
     : gregorianMonthLength(year, month)
 
   dayInput.innerHTML = Array.from({ length }, (_, index) => `<option value="${index + 1}">${index + 1}</option>`).join('')
-  dayInput.value = String(Math.min(selectedDay, length))
+  // A new month can invalidate the previous day. Require an explicit choice.
+  const valid = selectedDay >= 1 && selectedDay <= length
+  dayInput.value = valid ? String(selectedDay) : ''
+  dayInput.setAttribute('aria-invalid', String(!valid))
+  setFormError(valid ? '' : 'Choose a valid day for this month.')
   if (currentLanguage === 'ar') localizeDocument(dayInput, currentLanguage)
 }
 
@@ -939,7 +905,8 @@ function syncPickerFromIso(isoDate, system) {
   yearInput.value = year
   populateMonths(system, month)
   populateDays(day)
-  localizeDocument(form, currentLanguage)
+  if (currentLanguage === 'ar') localizeDocument(form, currentLanguage)
+  interactions?.sync('system')
   return true
 }
 
@@ -960,14 +927,35 @@ function pickerValueToIso() {
 function renderPanelIfNeeded(panelId) {
   const render = pendingPanelRenders.get(panelId)
   if (render) {
-    render()
-    pendingPanelRenders.delete(panelId)
-    localizeDocument(document.getElementById(panelId), currentLanguage)
+    const panel = document.getElementById(panelId)
+    const wasOpen = panel.querySelector('details')?.open
+    const focusId = panel.contains(document.activeElement) ? document.activeElement.closest('section[id]')?.id : null
+    try {
+      render()
+      const directory = panel.querySelector('details')
+      if (directory && wasOpen !== undefined) directory.open = wasOpen
+      pendingPanelRenders.delete(panelId)
+      if (currentLanguage === 'ar') localizeDocument(panel, currentLanguage)
+      if (focusId && document.activeElement === document.body) {
+        const target = document.getElementById(focusId) ?? panel
+        target.tabIndex = target === panel ? 0 : -1
+        target.focus({ preventScroll: true })
+      }
+    } catch (error) {
+      console.error(error)
+      panel.querySelector('[id$="-grid"]').replaceChildren()
+      panel.querySelector('.count').textContent = ''
+      setFormError('This section could not be calculated. Try another date.')
+    }
   }
-  if (panelId === 'astronomy-section') mountSkyVisuals()
+  watchDirectory(document.getElementById(panelId))
+  if (panelId === 'astronomy-section') refreshArtwork($('#astronomy-section'))
 }
 
-function selectPanel(panelId, { focus = false } = {}) {
+function selectPanel(panelId, { focus = false, arrow = 0 } = {}) {
+  const previous = panels.findIndex(panel => !panel.hidden)
+  const next = panels.findIndex(panel => panel.id === panelId)
+  if (interactions && previous === next) return
   tabs.forEach((tab) => {
     const selected = tab.dataset.panel === panelId
     tab.setAttribute('aria-selected', String(selected))
@@ -979,10 +967,10 @@ function selectPanel(panelId, { focus = false } = {}) {
     panel.hidden = panel.id !== panelId
   })
 
-  if (panelId === 'overview') mountOverviewSigils()
-  if (panelId !== 'astronomy-section') disposeSkyVisuals()
+  if (panelId !== 'astronomy-section') refreshArtwork(panelId === 'overview' ? $('#overview') : null)
   renderPanelIfNeeded(panelId)
-
+  const direction = document.documentElement.dir === 'rtl' ? -1 : 1
+  interactions?.slide(panels[next], arrow || direction * Math.sign(next - previous))
 }
 
 tabs.forEach((tab, index) => {
@@ -996,7 +984,8 @@ tabs.forEach((tab, index) => {
     if (event.key === 'ArrowRight') nextIndex = (index + (rtl ? -1 : 1) + tabs.length) % tabs.length
     if (event.key === 'Home') nextIndex = 0
     if (event.key === 'End') nextIndex = tabs.length - 1
-    selectPanel(tabs[nextIndex].dataset.panel, { focus: true })
+    const arrow = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    selectPanel(tabs[nextIndex].dataset.panel, { focus: true, arrow })
   })
 })
 
@@ -1029,6 +1018,7 @@ function parseObserverCoordinates(value) {
 function setFormError(message) {
   formError.textContent = message
   formError.hidden = !message
+  if (message && currentLanguage === 'ar') localizeDocument(formError, currentLanguage)
 }
 
 function validateSupportedYear() {
@@ -1037,9 +1027,7 @@ function validateSupportedYear() {
   yearInput.setAttribute('aria-invalid', String(!valid))
   if (!valid) {
     const system = selectedSystem() === 'hijri' ? 'AH' : 'CE'
-    setFormError(currentLanguage === 'ar'
-      ? `يجب أن تكون سنة ${system} عدداً صحيحاً بين ١ و٩٩٩٩.`
-      : `${system} year must be a whole number between 1 and 9999.`)
+    setFormError(`${system} year must be a whole number between 1 and 9999.`)
   }
   return valid
 }
@@ -1048,11 +1036,8 @@ function validateLocation() {
   const value = locationInput.value.trim()
   const valid = !value || Boolean(parseObserverCoordinates(value))
   locationInput.setAttribute('aria-invalid', String(!valid))
-  locationError.textContent = valid
-    ? ''
-    : currentLanguage === 'ar'
-      ? 'أدخل الإحداثيات بصيغة خط العرض، خط الطول ضمن ±٩٠ و±١٨٠.'
-      : 'Enter coordinates as latitude, longitude within ±90 and ±180.'
+  locationError.textContent = valid ? '' : 'Enter coordinates as latitude, longitude within ±90 and ±180.'
+  if (!valid && currentLanguage === 'ar') localizeDocument(locationError, 'ar')
   return valid
 }
 
@@ -1266,7 +1251,7 @@ const CHRONOLOGY_GROUP_SYMBOLS = {
 const FICTION_GROUP_META = {
   'Star Trek': { id: 'star-trek', symbol: 'star-trek-tng' },
   'Tolkien / Middle-earth': { id: 'middle-earth', symbol: 'tolkien-stewards' },
-  'The Elder Scrolls': { id: 'elder-scrolls', symbol: 'elder-scrolls-era' },
+  'The Elder Scrolls': { id: 'elder-scrolls', symbol: 'elder-scrolls-calendar' },
   'Warhammer 40,000': { id: 'warhammer-40000', symbol: 'warhammer-40k-imperial' },
   'Star Wars': { id: 'star-wars', symbol: 'star-wars-bby-aby' },
   'NINXA Impratoria': { id: 'ninxa', symbol: 'ninxa-ahdm' },
@@ -1274,7 +1259,7 @@ const FICTION_GROUP_META = {
   'Warhammer Fantasy': { id: 'warhammer-fantasy', symbol: 'whf-imperial' },
   Warcraft: { id: 'warcraft', symbol: 'warcraft-adp' },
   'Final Fantasy XIV': { id: 'final-fantasy-xiv', symbol: 'ffxiv-eorzean' },
-  'The Witcher': { id: 'witcher', symbol: 'witcher-elven' },
+  'The Witcher': { id: 'witcher', symbol: 'witcher-shortcut' },
   'Dragon Age': { id: 'dragon-age', symbol: 'dragon-age-chantry' },
   'A Song of Ice and Fire / Game of Thrones': { id: 'asoiaf', symbol: 'asoiaf-westerosi' },
   'EVE Online': { id: 'eve-online', symbol: 'eve-yc' },
@@ -1294,6 +1279,14 @@ const TRADITION_GROUP_META = {
   Numerological: { id: 'numerological', symbol: 'Digital Root of Date' },
 }
 
+function calendarValue(result) {
+  if (result.id === 'ethiopic' || result.id === 'ethioaa') {
+    return result.formatted.replace('ERA0', 'Amete Alem').replace('ERA1', 'Amete Mihret')
+  }
+  if (result.id === 'bengali' && result.status !== 'ok') return 'Outside the supported civil calendar'
+  return result.formatted
+}
+
 function renderCalendars(results) {
   const resultsById = new Map(results.map((result) => [result.id, result]))
 
@@ -1305,13 +1298,16 @@ function renderCalendars(results) {
     .filter((group) => group.results.length)
 
   calendarGrid.innerHTML = `
-    <nav class="calendar-family-index" aria-label="Calendar groups">
+    <details class="group-directory" ${matchMedia('(min-width: 761px)').matches ? 'open' : ''}>
+      <summary>Calendar groups</summary>
+      <nav class="calendar-family-index" aria-label="Calendar groups">
       ${populatedGroups.map((group) => `
-        <a href="#calendar-family-${group.id}" aria-label="${group.title}" data-label="${group.title}" title="${group.title}">
-          <span aria-hidden="true">${getSymbol('calendar', CALENDAR_GROUP_SYMBOLS[group.id])}</span>
+        <a href="#calendar-family-${group.id}">
+          <span aria-hidden="true">${getSymbol('calendar', CALENDAR_GROUP_SYMBOLS[group.id])}</span><b>${group.title}</b>
         </a>
       `).join('')}
-    </nav>
+      </nav>
+    </details>
   ` + populatedGroups
     .map((group) => {
       const calendars = group.results
@@ -1329,8 +1325,10 @@ function renderCalendars(results) {
               <div class="calendar-card-content">
                 <span class="calendar-method">${result.status === 'ok' ? (CALENDAR_METHODS[result.id] ?? 'Calculated') : 'Unavailable'}</span>
                 <h4>${result.name}</h4>
-                <p class="converted-date">${result.formatted}</p>
-                <p class="card-description">${result.description}</p>
+                <p class="converted-date" data-system="${result.id}">${calendarValue(result)}</p>
+                <p class="card-description">${result.id === 'bengali' && result.status !== 'ok'
+                  ? 'The Atlas supports the Bangladesh civil calendar from 14 April 1995. Earlier regional rules varied.'
+                  : result.description}</p>
               </div>
             </article>
           `).join('')}
@@ -1353,7 +1351,7 @@ function unavailableCalendar(id, name, family, description, error) {
     id,
     name,
     family,
-    description,
+    description: error?.message === 'Before the supported era' ? error.message : description,
     formatted: 'Unavailable for this date',
     status: 'unsupported',
     error: error instanceof Error ? error.message : String(error),
@@ -1366,12 +1364,12 @@ function renderChronologies(results, facts) {
     {
       id: 'julian-day', badge: 'DAY COUNT', family: 'Astronomical', name: 'Julian Day',
       value: facts.julianDay.toFixed(1), meta: 'Continuous astronomical day count',
-      description: 'Sequential day number used to compare dates and astronomical observations.',
+      description: 'Julian date at 00:00 UTC.',
     },
     {
       id: 'modified-julian-day', badge: 'DAY COUNT', family: 'Scientific', name: 'Modified Julian Day',
       value: facts.modifiedJulianDay.toFixed(1), meta: 'Julian Day − 2,400,000.5',
-      description: 'Compact Julian day count commonly used in scientific and technical systems.',
+      description: 'Julian date at 00:00 UTC minus 2,400,000.5.',
     },
   ]
   const resultsById = new Map(chronologyResults.map((result) => [result.id, result]))
@@ -1407,13 +1405,16 @@ function renderChronologies(results, facts) {
   })).filter((group) => group.results.length)
 
   chronologyGrid.innerHTML = `
-    <nav class="calendar-family-index chronology-family-index" aria-label="Chronology groups">
+    <details class="group-directory" ${matchMedia('(min-width: 761px)').matches ? 'open' : ''}>
+      <summary>Chronology groups</summary>
+      <nav class="calendar-family-index chronology-family-index" aria-label="Chronology groups">
       ${populatedGroups.map((group) => `
-        <a href="#chronology-family-${group.id}" aria-label="${group.title}" data-label="${group.title}" title="${group.title}">
-          <span aria-hidden="true">${getSymbol('chronology', CHRONOLOGY_GROUP_SYMBOLS[group.id])}</span>
+        <a href="#chronology-family-${group.id}">
+          <span aria-hidden="true">${getSymbol('chronology', CHRONOLOGY_GROUP_SYMBOLS[group.id])}</span><b>${group.title}</b>
         </a>
       `).join('')}
-    </nav>
+      </nav>
+    </details>
   ` + populatedGroups.map(({ id, title, results: groupResults }) => {
     return `
       <section id="chronology-family-${id}" class="calendar-family" aria-labelledby="chronology-family-${id}-title">
@@ -1427,7 +1428,7 @@ function renderChronologies(results, facts) {
               <span class="calendar-card-symbol" aria-hidden="true">${getSymbol('chronology', result.id)}</span>
               <div class="calendar-card-content">
                 <h4>${result.name}</h4>
-                <p class="converted-date">${result.value}</p>
+                <p class="converted-date" data-system="${result.id}">${result.value}</p>
                 <p class="card-description">${result.description}</p>
               </div>
             </article>
@@ -1471,23 +1472,25 @@ function renderAstronomy(data) {
   const locationContext = data.observer
     ? ` Observer coordinates: ${formatNumber(data.observer.latitude, 4)}°, ${formatNumber(data.observer.longitude, 4)}°.`
     : ''
-  $('#astronomy-note').textContent = `Geocentric calculations evaluated at ${data.calculationTime}.${locationContext} Coordinates use the true ecliptic of date and J2000 constellation boundaries.`
+  $('#astronomy-note').textContent = `Geocentric calculations evaluated at ${data.calculationTime}.${locationContext} Ecliptic coordinates use the ecliptic of date. J2000 directions are converted to B1875 for constellation lookup.`
 
   const event = (value) => value ? formatAstronomyEvent(value) : 'Unavailable'
+  // Round first so the displayed angle stays within [0, 360).
+  const longitude = degrees => formatNumber(Math.round(degrees * 100) % 36000 / 100, 2)
   const moonMetrics = [
     skyMetric('Moon Phase', data.moonPhase.name, '', getSymbol('astronomy', 'Moon Phase')),
     skyMetric('Moon Illumination', `${formatNumber(data.moonPhase.illumination, 1)}%`, 'Visible disc', getSymbol('astronomy', 'Moon Illumination')),
     skyMetric('Moon Age', `${formatNumber(data.moonPhase.ageDays, 2)} days`, 'Since previous new moon', getSymbol('astronomy', 'Moon Age')),
-    skyMetric('Moon Phase Angle', `${formatNumber(data.moonPhase.angle, 2)}°`, 'Moon–Sun elongation', getSymbol('astronomy', 'Moon Phase Angle')),
+    skyMetric('Moon–Sun Longitude Difference', `${longitude(data.moonPhase.angle)}°`, 'Ecliptic phase cycle', getSymbol('astronomy', 'Moon Phase Angle')),
     skyMetric('Earth–Moon Distance', `${formatNumber(data.moonPhase.distanceKm, 0)} km`, 'Geocentric', getSymbol('astronomy', 'Earth–Moon Distance')),
-    skyMetric('Moon Ecliptic Longitude', `${formatNumber(data.moonPosition.longitude, 2)}°`, '', getSymbol('astronomy', 'Moon Ecliptic Longitude')),
+    skyMetric('Moon Ecliptic Longitude', `${longitude(data.moonPosition.longitude)}°`, '', getSymbol('astronomy', 'Moon Ecliptic Longitude')),
     skyMetric('Moon Ecliptic Latitude', signedDegrees(data.moonPosition.latitude), '', getSymbol('astronomy', 'Moon Ecliptic Latitude')),
     skyMetric('Moon Declination', signedDegrees(data.moonPhase.declination), 'J2000 equatorial', getSymbol('astronomy', 'Moon Declination')),
     skyMetric('Moon Astronomical Constellation', data.moonPhase.constellation, 'IAU boundary', getSymbol('astronomy', 'Moon Astronomical Constellation')),
   ]
 
   const sunMetrics = [
-    skyMetric('Sun Ecliptic Longitude', `${formatNumber(data.sunPosition.longitude, 2)}°`, '', 'λ'),
+    skyMetric('Sun Ecliptic Longitude', `${longitude(data.sunPosition.longitude)}°`, '', 'λ'),
     skyMetric('Sun Ecliptic Latitude', signedDegrees(data.sunPosition.latitude, 4), '', 'β'),
     skyMetric('Solar Declination', signedDegrees(data.sunPosition.declination), 'J2000 equatorial', 'δ'),
     skyMetric('Earth–Sun Distance', `${formatNumber(data.sunPosition.distanceAu, 6)} AU`, `${formatNumber(data.sunPosition.distanceAu * 149597870.7, 0)} km`, '↔'),
@@ -1496,7 +1499,7 @@ function renderAstronomy(data) {
 
   const planetMetrics = data.planets.map((planet) => skyMetric(
     planet.name,
-    `${planet.constellation}<br>${formatNumber(planet.longitude, 2)}°`,
+    `${planet.constellation}<br>${longitude(planet.longitude)}°`,
     `${formatNumber(planet.distanceAu, 3)} AU<br>magnitude ${formatNumber(planet.magnitude, 2)}`,
     getSymbol('astronomy', planet.name),
   ))
@@ -1504,7 +1507,7 @@ function renderAstronomy(data) {
   const earthMetrics = [
     skyMetric('Greenwich Sidereal Time', `${formatNumber(data.siderealTime, 4)} h`, 'At calculation instant', getSymbol('astronomy', 'Greenwich sidereal time')),
     skyMetric('Julian Astronomical Instant', `JD ${formatNumber(data.julianInstant, 5)}`, data.calculationTime, 'JD'),
-    skyMetric('Solar Longitude', `${formatNumber(data.sunPosition.longitude, 2)}°`, 'Apparent geocentric', 'λ'),
+    skyMetric('Solar Longitude', `${longitude(data.sunPosition.longitude)}°`, 'Apparent geocentric', 'λ'),
     skyMetric('Seasonal Position Through Earth’s Orbit', `${formatNumber(data.orbitalProgress, 2)}%`, 'Measured from March equinox', '⊕'),
   ]
 
@@ -1571,6 +1574,7 @@ function renderCulture(data, julianDay) {
   const numerology = data.numerology
   const hourPillar = data.hourPillar
   const planetaryHour = data.planetaryHour
+  const missingWindow = data.solarIntervalUnavailable
   const tonalpohualli = getTonalpohualliData(julianDay)
 
   const groups = [
@@ -1642,7 +1646,7 @@ function renderCulture(data, julianDay) {
     {
       title: 'Seasonal / European Folk Systems', classification: 'FOLKLORIC / MODERN',
       cards: [
-        { kind: 'MODERN PAGAN', name: 'Wheel of the Year', value: seasonal.wheel, meta: 'Approximate civil-date sectors', description: 'Modern eight-festival seasonal framework; observance dates vary.', symbol: '◉' },
+        { kind: 'MODERN PAGAN', name: 'Wheel of the Year', value: seasonal.wheel, meta: 'Approximate civil-date sectors', description: 'Fixed conventional dates. Sky shows the calculated seasonal events.', symbol: '◉' },
         { kind: 'SEASONAL TRADITION', name: 'Seasonal Festivals', value: seasonal.currentFestival, meta: `Next: ${seasonal.nextFestival}`, description: 'Nearest preceding festival in the selected modern framework.', symbol: '✹' },
         { kind: 'HISTORICAL / SEASONAL', name: 'Quarter Days', value: seasonal.quarterDays, description: 'Equinox and solstice anchors; historical civil observances varied.', symbol: '✚' },
         { kind: 'FOLKLORIC / MODERN', name: 'Cross-Quarter Days', value: seasonal.crossQuarterDays, description: 'Mid-season festival names commonly used in modern practice.', symbol: '✧' },
@@ -1659,7 +1663,19 @@ function renderCulture(data, julianDay) {
       title: 'Planetary Traditions', classification: 'ASTROLOGICAL / HISTORICAL',
       cards: [
         { kind: 'HISTORICAL ASTROLOGY', name: 'Day Planet', value: ruler ? `${ruler.symbol} ${ruler.body}` : unavailable, meta: heroWeekday.textContent, description: 'Planet traditionally governing the weekday.' },
-        { kind: planetaryHour ? 'HISTORICAL ASTROLOGY' : 'INPUT REQUIRED', name: 'Traditional Planetary Hour', value: planetaryHour ? `${planetaryHour.symbol} ${planetaryHour.body}` : 'Time and coordinates required', meta: planetaryHour ? `${planetaryHour.period === 'day' ? 'Day' : 'Night'} hour ${planetaryHour.number} · ${formatUtcTime(planetaryHour.start)}–${formatUtcTime(planetaryHour.end)} UTC` : 'Enter time plus latitude, longitude', description: planetaryHour ? 'Unequal planetary hour calculated by dividing the local daylight or night interval into twelve parts.' : 'Planetary hours depend on local sunrise, sunset and clock time.', symbol: '◷', pending: !planetaryHour },
+        {
+          kind: planetaryHour ? 'HISTORICAL ASTROLOGY' : missingWindow ? 'Unavailable' : 'INPUT REQUIRED',
+          name: 'Traditional Planetary Hour',
+          value: planetaryHour ? `${planetaryHour.symbol} ${planetaryHour.body}`
+            : missingWindow ? 'No local solar interval' : 'Time and coordinates required',
+          meta: planetaryHour
+            ? `${planetaryHour.period === 'day' ? 'Day' : 'Night'} hour ${planetaryHour.number} · ${formatUtcTime(planetaryHour.start)}–${formatUtcTime(planetaryHour.end)} UTC`
+            : missingWindow ? 'No usable sunrise and sunset near this time.' : 'Enter time plus latitude, longitude',
+          description: planetaryHour
+            ? 'One twelfth of the local day or night. The last sunrise sets the weekday using local mean solar time.'
+            : 'Planetary hours depend on local sunrise, sunset and clock time.',
+          symbol: '◷', pending: !planetaryHour,
+        },
         { kind: 'HISTORICAL ASTROLOGY', name: 'Classical Planet Association', value: ruler ? `${ruler.body} — ${data.classicalPlanetAssociation}` : unavailable, description: 'Condensed traditional association; meanings vary across sources.' },
       ],
     },
@@ -1679,13 +1695,16 @@ function renderCulture(data, julianDay) {
   }))
 
   cultureGrid.innerHTML = `
-    <nav class="calendar-family-index tradition-family-index" aria-label="Tradition groups">
+    <details class="group-directory" ${matchMedia('(min-width: 761px)').matches ? 'open' : ''}>
+      <summary>Tradition groups</summary>
+      <nav class="calendar-family-index tradition-family-index" aria-label="Tradition groups">
       ${indexedGroups.map(({ title, id, symbol }) => `
-        <a href="#tradition-family-${id}" aria-label="${title}" data-label="${title}" title="${title}">
-          <span aria-hidden="true">${getSymbol('culture', symbol)}</span>
+        <a href="#tradition-family-${id}">
+          <span aria-hidden="true">${getSymbol('culture', symbol)}</span><b>${title}</b>
         </a>
       `).join('')}
-    </nav>
+      </nav>
+    </details>
     ${indexedGroups.map(traditionGroup).join('')}`
 
   const cardCount = groups.reduce((total, group) => total + group.cards.length, 0)
@@ -1698,17 +1717,20 @@ function fictionCard(result) {
     .map((label) => `<span>${label}</span>`)
     .join(' · ')
   const resolvedSymbol = getSymbol('fiction', result.id)
-  const cardSymbol = resolvedSymbol.includes('fiction-symbol-svg') ? resolvedSymbol : (result.symbol ?? resolvedSymbol)
+  // Use the registry's U+2163 without font-dependent negative tracking.
+  const cardSymbol = result.id === 'elder-scrolls-era'
+    ? `<span class="fiction-era-number" dir="ltr">${result.symbol}</span>`
+    : resolvedSymbol.includes('fiction-symbol-svg') ? resolvedSymbol : (result.symbol ?? resolvedSymbol)
   return `
     <article class="result-card calendar-card fiction-card">
       <div class="calendar-card-content">
         ${continuity ? `<span class="fiction-family">${continuity}</span>` : ''}
         <h4>${result.name}</h4>
         <strong class="fiction-value">${String(result.value).replace('\n', '<br>')}</strong>
-        <p class="fiction-description">${result.description}</p>
+        <p class="fiction-description">${result.description.replace('the approved ', 'the ')}</p>
         <div class="fiction-provenance">
           <span>${result.statusLabels.join(' · ')}</span>
-          ${result.secondary ? `<small>${result.secondary}</small>` : ''}
+          ${result.secondary ? `<small>${result.secondary.replace('Approved Atlas year synchronization', 'Atlas year mapping').replace('Approved internal relation', 'Internal calendar relation')}</small>` : ''}
         </div>
       </div>
       <span class="calendar-card-symbol fiction-card-symbol" aria-hidden="true">${cardSymbol}</span>
@@ -1726,13 +1748,16 @@ function renderFiction(results) {
     .filter((group) => group.results.length)
 
   fictionGrid.innerHTML = `
-    <nav class="calendar-family-index fiction-family-index" aria-label="Fiction universe groups">
+    <details class="group-directory" ${matchMedia('(min-width: 761px)').matches ? 'open' : ''}>
+      <summary>Fiction universe groups</summary>
+      <nav class="calendar-family-index fiction-family-index" aria-label="Fiction universe groups">
       ${groups.map(({ universe, id, symbol }) => `
-        <a href="#fiction-family-${id}" aria-label="${universe}" data-label="${universe}" title="${universe}">
-          <span aria-hidden="true">${getSymbol('fiction', symbol)}</span>
+        <a href="#fiction-family-${id}">
+          <span aria-hidden="true">${getSymbol('fiction', symbol)}</span><b>${universe}</b>
         </a>
       `).join('')}
-    </nav>
+      </nav>
+    </details>
   ` + groups.map(({ universe, id, results: groupResults }) => `
     <section id="fiction-family-${id}" class="calendar-family fiction-family-group" aria-labelledby="fiction-family-${id}-title">
       <div class="calendar-family-heading">
@@ -1747,38 +1772,104 @@ function renderFiction(results) {
   $('#fiction-count').textContent = `${implemented} systems`
 }
 
+function calendarResults(canonicalDate, facts, bahrainHijri, bahrainError, chronologies, maya) {
+  const { year, month, day } = canonicalDate
+  const results = convertAllCalendars(canonicalDate, CALENDARS)
+  results.push(bahrainHijri ? {
+      id: 'islamic-bahrain',
+      name: 'Hijri — Al Zubarah & Bahrain',
+      family: 'Islamic',
+      description: 'Bahrain model using Makkah sunset and month completion. Follow official announcements for observance.',
+      status: 'ok',
+      formatted: bahrainHijri.formatted,
+      year: bahrainHijri.year,
+      month: bahrainHijri.month,
+      day: bahrainHijri.day,
+      era: bahrainHijri.era.toLowerCase(),
+      eraYear: bahrainHijri.eraYear,
+    } : unavailableCalendar(
+      'islamic-bahrain',
+      'Hijri — Al Zubarah & Bahrain',
+      'Islamic',
+      'Calculated regional Hijri model; dates before its astronomical range are unavailable.',
+      bahrainError,
+    ))
+
+  const calendarChronologyNames = {
+    'julian-calendar': 'Julian Calendar',
+    'international-fixed': 'International Fixed Calendar',
+    'french-republican': 'French Republican Calendar',
+    discordian: 'Discordian Calendar',
+  }
+
+  chronologies
+    .filter((result) => calendarChronologyNames[result.id])
+    .forEach((result) => results.push({
+      id: result.id,
+      name: calendarChronologyNames[result.id],
+      family: result.family,
+      description: result.description,
+      status: 'ok',
+      formatted: result.value,
+    }))
+
+  try {
+    const zoroastrian = getZoroastrianDate(year, month, day)
+    results.push({
+      id: 'zoroastrian',
+      name: 'Zoroastrian Calendar',
+      family: 'Zoroastrian',
+      description: 'Fasli solar variant; Shenshai and Kadmi calendars differ.',
+      status: 'ok',
+      formatted: zoroastrian.formatted,
+      year: zoroastrian.year,
+      month: zoroastrian.month,
+      day: zoroastrian.day,
+    })
+  } catch (error) {
+    results.push(unavailableCalendar('zoroastrian', 'Zoroastrian Calendar', 'Zoroastrian', 'Fasli solar variant; Shenshai and Kadmi calendars differ.', error))
+  }
+
+  results.push(...getRegionalCalendarData({ year, month, day }))
+  results.push(...getAncientCalendarData({ year, month, day, julianDay: facts.julianDay }))
+  results.push(
+    {
+      id: 'maya-tzolkin',
+      name: 'Maya Tzolkʼin',
+      family: 'Mesoamerican — Maya',
+      description: 'Traditional Maya 260-day ritual count using the GMT correlation.',
+      status: 'ok',
+      formatted: maya.tzolkin.formatted,
+    },
+    {
+      id: 'maya-haab',
+      name: 'Maya Haabʼ',
+      family: 'Mesoamerican — Maya',
+      description: 'Maya 365-day cycle of eighteen months plus Wayebʼ.',
+      status: 'ok',
+      formatted: maya.haab.formatted,
+    },
+    {
+      id: 'maya-calendar-round',
+      name: 'Maya Calendar Round',
+      family: 'Mesoamerican — Maya',
+      description: 'Combined position in the Tzolkʼin and Haabʼ cycles.',
+      status: 'ok',
+      formatted: maya.calendarRound,
+    },
+  )
+  results.push(...getHeritageCalendarData({ year, month, day, julianDay: facts.julianDay }))
+  return results
+}
+
 function exploreDate(value, time = '', observer = null) {
   try {
     setFormError('')
     const canonicalDate = createCanonicalDate(value)
     const { year, month, day } = canonicalDate
-    const results = convertAllCalendars(canonicalDate, CALENDARS)
     const facts = getDateFacts(year, month, day)
-    const chronologies = getChronologyData({ year, month, day, dayOfYear: facts.dayOfYear, julianDay: facts.julianDay })
     const timeSpecified = time !== ''
     const [hour, minute] = timeSpecified ? time.split(':').map(Number) : [12, 0]
-    const astronomy = getAstronomyData(year, month, day, { hour, minute, observer })
-    const culture = getCulturalData({
-      year,
-      month,
-      day,
-      weekday: facts.weekday,
-      julianDay: facts.julianDay,
-      sunLongitude: astronomy.sunPosition.longitude,
-      moonLongitude: astronomy.moonPosition.longitude,
-      hour: timeSpecified ? hour : null,
-      minute,
-      solarHourWindow: timeSpecified ? astronomy.solarHourWindow : null,
-    })
-    chronologies.push({
-      id: 'maya-long-count',
-      badge: 'ERA',
-      family: 'Maya',
-      name: 'Maya Long Count',
-      value: culture.maya.longCount.formatted,
-      meta: 'GMT correlation 584283',
-      description: 'Continuous Maya day count expressed in baktun, katun, tun, uinal and kin.',
-    })
     let bahrainHijri
     let bahrainError
     try {
@@ -1786,90 +1877,6 @@ function exploreDate(value, time = '', observer = null) {
     } catch (error) {
       bahrainError = error
     }
-    results.push(bahrainHijri ? {
-        id: 'islamic-bahrain',
-        name: 'Hijri — Al Zubarah & Bahrain',
-        family: 'Islamic',
-        description: 'Bahrain model using the published Makkah horizon criterion; observations may supersede it.',
-        status: 'ok',
-        formatted: bahrainHijri.formatted,
-        year: bahrainHijri.year,
-        month: bahrainHijri.month,
-        day: bahrainHijri.day,
-        era: 'ah',
-        eraYear: bahrainHijri.year,
-      } : unavailableCalendar(
-        'islamic-bahrain',
-        'Hijri — Al Zubarah & Bahrain',
-        'Islamic',
-        'Calculated regional Hijri model; dates before its astronomical range are unavailable.',
-        bahrainError,
-      ))
-
-    const calendarChronologyNames = {
-      'julian-calendar': 'Julian Calendar',
-      'international-fixed': 'International Fixed Calendar',
-      'french-republican': 'French Republican Calendar',
-      discordian: 'Discordian Calendar',
-    }
-
-    chronologies
-      .filter((result) => calendarChronologyNames[result.id])
-      .forEach((result) => results.push({
-        id: result.id,
-        name: calendarChronologyNames[result.id],
-        family: result.family,
-        description: result.description,
-        status: 'ok',
-        formatted: result.value,
-      }))
-
-    try {
-      const zoroastrian = getZoroastrianDate(year, month, day)
-      results.push({
-        id: 'zoroastrian',
-        name: 'Zoroastrian Calendar',
-        family: 'Zoroastrian',
-        description: 'Fasli solar variant; Shenshai and Kadmi calendars differ.',
-        status: 'ok',
-        formatted: zoroastrian.formatted,
-        year: zoroastrian.year,
-        month: zoroastrian.month,
-        day: zoroastrian.day,
-      })
-    } catch (error) {
-      results.push(unavailableCalendar('zoroastrian', 'Zoroastrian Calendar', 'Zoroastrian', 'Fasli solar variant; Shenshai and Kadmi calendars differ.', error))
-    }
-
-    results.push(...getRegionalCalendarData({ year, month, day }))
-    results.push(...getAncientCalendarData({ year, month, day, julianDay: facts.julianDay }))
-    results.push(
-      {
-        id: 'maya-tzolkin',
-        name: 'Maya Tzolkʼin',
-        family: 'Mesoamerican — Maya',
-        description: 'Traditional Maya 260-day ritual count using the GMT correlation.',
-        status: 'ok',
-        formatted: culture.maya.tzolkin.formatted,
-      },
-      {
-        id: 'maya-haab',
-        name: 'Maya Haabʼ',
-        family: 'Mesoamerican — Maya',
-        description: 'Maya 365-day cycle of eighteen months plus Wayebʼ.',
-        status: 'ok',
-        formatted: culture.maya.haab.formatted,
-      },
-      {
-        id: 'maya-calendar-round',
-        name: 'Maya Calendar Round',
-        family: 'Mesoamerican — Maya',
-        description: 'Combined position in the Tzolkʼin and Haabʼ cycles.',
-        status: 'ok',
-        formatted: culture.maya.calendarRound,
-      },
-    )
-    results.push(...getHeritageCalendarData({ year, month, day, julianDay: facts.julianDay }))
     let bahrainMonthLength
     if (bahrainHijri) {
       try {
@@ -1878,88 +1885,87 @@ function exploreDate(value, time = '', observer = null) {
         bahrainMonthLength = undefined
       }
     }
-    heroDate.textContent =
-  formatGregorianDate(
-    year,
-    month,
-    day,
-  )
+    heroDate.textContent = formatGregorianDate(year, month, day)
+    heroWeekday.textContent = facts.weekday
+    heroBahrainHijri.textContent = bahrainHijri?.formatted ?? 'Unavailable'
+    gregorianDayOfYear.textContent = facts.dayOfYear
+    gregorianDaysRemaining.textContent = facts.daysRemaining
+    gregorianLeapYear.textContent = facts.leapYear ? 'Yes' : 'No'
+    hijriDayOfMonth.textContent = bahrainHijri?.day ?? '—'
+    hijriDaysRemaining.textContent = bahrainMonthLength === undefined ? '—' : bahrainMonthLength - bahrainHijri.day
+    hijriMoonPhase.textContent = getOverviewMoonPhase(year, month, day, hour, minute)
+    renderGregorianMonth({ year, month, day })
+    if (bahrainHijri) {
+      try {
+        renderBahrainHijriMonth(bahrainHijri)
+      } catch {
+        hijriMonthTitle.textContent = 'Calendar unavailable'
+        hijriMonthSubtitle.textContent = 'Month grid could not be calculated'
+        hijriMonthGrid.innerHTML = ''
+      }
+    } else {
+      hijriMonthTitle.textContent = 'Calendar unavailable'
+      hijriMonthSubtitle.textContent = 'Outside the supported astronomical range'
+      hijriMonthGrid.innerHTML = ''
+    }
+    if (currentLanguage === 'ar') localizeDocument($('#overview'), currentLanguage)
 
-
-heroWeekday.textContent =
-  facts.weekday
-
-
-heroBahrainHijri.textContent =
-  bahrainHijri
-    ? bahrainHijri.formatted
-    : 'Unavailable'
-
-gregorianDayOfYear.textContent =
-  facts.dayOfYear
-
-
-gregorianDaysRemaining.textContent =
-  facts.daysRemaining
-
-
-gregorianLeapYear.textContent =
-  facts.leapYear
-    ? 'Yes'
-    : 'No'
-
-
-hijriDayOfMonth.textContent =
-  bahrainHijri?.day ?? '—'
-
-
-hijriDaysRemaining.textContent =
-  bahrainMonthLength === undefined
-    ? '—'
-    : bahrainMonthLength - bahrainHijri.day
-
-
-hijriMoonPhase.textContent =
-  astronomy.moonPhase.name
-
-
-renderGregorianMonth({
-  year,
-  month,
-  day,
-})
-
-
-if (bahrainHijri) {
-  try {
-    renderBahrainHijriMonth(bahrainHijri)
-  } catch {
-    hijriMonthTitle.textContent = 'Calendar unavailable'
-    hijriMonthSubtitle.textContent = 'Month grid could not be calculated'
-    hijriMonthGrid.innerHTML = ''
-  }
-} else {
-  hijriMonthTitle.textContent = 'Calendar unavailable'
-  hijriMonthSubtitle.textContent = 'Outside the supported astronomical range'
-  hijriMonthGrid.innerHTML = ''
-}
+    // A new submission drops the previous date's caches, including the observer.
+    if (observer == null) {
+      $('#astronomy-note').textContent = ''
+      locationStatus.textContent = ''
+    }
     pendingPanelRenders.clear()
-    pendingPanelRenders.set('calendar-section', () => renderCalendars(results))
-    pendingPanelRenders.set('chronology-section', () => renderChronologies(chronologies, facts))
-    pendingPanelRenders.set('astronomy-section', () => renderAstronomy(astronomy))
-    pendingPanelRenders.set('culture-section', () => renderCulture(culture, facts.julianDay))
+    let sky, chronology, maya
+    const getSky = () => sky ??= getAstronomyData(year, month, day, { hour, minute, observer })
+    const getTimeline = () => chronology ??= getChronologyData({ year, month, day, dayOfYear: facts.dayOfYear, julianDay: facts.julianDay })
+    const getMaya = () => maya ??= getMayaData(facts.julianDay)
+    pendingPanelRenders.set('calendar-section', () => {
+      renderCalendars(calendarResults(canonicalDate, facts, bahrainHijri, bahrainError, getTimeline(), getMaya()))
+    })
+    pendingPanelRenders.set('chronology-section', () => {
+      const chronologies = [...getTimeline()]
+      chronologies.push({
+        id: 'maya-long-count',
+        badge: 'ERA',
+        family: 'Maya',
+        name: 'Maya Long Count',
+        value: getMaya().longCount.formatted,
+        meta: 'GMT correlation 584283',
+        description: 'Continuous Maya day count expressed in baktun, katun, tun, uinal and kin.',
+      })
+      renderChronologies(chronologies, facts)
+    })
+    pendingPanelRenders.set('astronomy-section', () => renderAstronomy(getSky()))
+    pendingPanelRenders.set('culture-section', () => {
+      const astronomy = getSky()
+      const culture = getCulturalData({
+        year,
+        month,
+        day,
+        weekday: facts.weekday,
+        julianDay: facts.julianDay,
+        sunLongitude: astronomy.sunPosition.longitude,
+        moonLongitude: astronomy.moonPosition.longitude,
+        hour: timeSpecified ? hour : null,
+        minute,
+        solarHourWindow: timeSpecified ? astronomy.solarHourWindow : null,
+      })
+      culture.solarIntervalUnavailable = Boolean(timeSpecified && observer && !astronomy.solarHourWindow)
+      renderCulture(culture, facts.julianDay)
+    })
     pendingPanelRenders.set('fiction-section', () => {
       renderFiction(getFictionResults({ year, month, day, bahrainHijri }))
     })
     const activePanel = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.panel ?? 'overview'
     renderPanelIfNeeded(activePanel)
     resultsStatus.textContent = `Results updated for ${formatGregorianDate(year, month, day)}.`
-    localizeDocument(document, currentLanguage)
+    if (currentLanguage === 'ar') localizeDocument(resultsStatus, currentLanguage)
     currentIso = value
     return true
   } catch (error) {
     console.error(error)
-    setFormError(error instanceof Error ? error.message : 'That date could not be processed.')
+    setFormError('That date could not be processed.')
     return false
   }
 }
@@ -1975,11 +1981,9 @@ systemInputs.forEach((input) => {
         return
       }
       const era = requestedSystem === 'hijri' ? 'AH' : 'CE'
-      setFormError(currentLanguage === 'ar'
-        ? `التاريخ المعروض خارج نطاق الإدخال من ١ إلى ٩٩٩٩ ${era}.`
-        : `The displayed date is outside the 1–9999 ${era} input range.`)
+      setFormError(`The displayed date is outside the 1–9999 ${era} input range.`)
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'That date system is unavailable for this value.')
+      setFormError('That date system is unavailable for this value.')
     }
     otherSystem.checked = true
     otherSystem.focus()
@@ -1990,59 +1994,80 @@ yearInput.addEventListener('change', () => {
   try {
     if (!validateSupportedYear()) return
     populateDays()
-    setFormError('')
   } catch (error) {
-    setFormError(error instanceof Error ? error.message : 'That year is outside the supported range.')
+    setFormError('That year is outside the supported range.')
   }
 })
 monthInput.addEventListener('change', () => {
   try {
     populateDays()
-    setFormError('')
   } catch (error) {
-    setFormError(error instanceof Error ? error.message : 'That month is unavailable.')
+    setFormError('That month is unavailable.')
   }
 })
 
-locationInput.addEventListener('input', validateLocation)
-locationInput.addEventListener('blur', validateLocation)
+dayInput.addEventListener('change', () => {
+  dayInput.removeAttribute('aria-invalid')
+  setFormError('')
+})
 
+let locationRevision = 0
+function locationFeedback(message, busy = false) {
+  locationButton.setAttribute('aria-disabled', String(busy))
+  locationButton.setAttribute('aria-busy', String(busy))
+  locationStatus.textContent = message
+  if (message && currentLanguage === 'ar') localizeDocument(locationStatus, 'ar')
+}
+
+function clearLocationRequest() {
+  locationRevision++
+  locationFeedback('')
+  validateLocation()
+}
+
+locationInput.addEventListener('input', clearLocationRequest)
+locationInput.addEventListener('blur', validateLocation)
 locationButton.addEventListener('click', () => {
+  if (locationButton.getAttribute('aria-busy') === 'true') return
   if (!navigator.geolocation) {
-    locationStatus.textContent = 'Current location is not supported by this browser.'
-    locationInput.placeholder = 'Location unavailable'
+    locationFeedback('Current location is not supported by this browser.')
     return
   }
-
-  locationButton.disabled = true
-  locationButton.setAttribute('aria-busy', 'true')
-  locationStatus.textContent = 'Getting current location…'
-
+  const request = ++locationRevision
+  locationFeedback('Getting current location…', true)
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
+      if (request !== locationRevision) return
       locationInput.value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
       validateLocation()
-      locationStatus.textContent = 'Current coordinates added.'
-      locationButton.title = 'Current coordinates added'
-      locationButton.disabled = false
-      locationButton.removeAttribute('aria-busy')
+      locationFeedback('Current coordinates added.')
     },
     (error) => {
+      if (request !== locationRevision) return
       const messages = {
         1: 'Location permission was denied.',
         2: 'Current location is unavailable.',
         3: 'Location request timed out.',
       }
-      const message = messages[error.code] ?? 'Current location could not be retrieved.'
-      locationStatus.textContent = message
-      locationInput.placeholder = message
-      locationButton.title = message
-      locationButton.disabled = false
-      locationButton.removeAttribute('aria-busy')
+      locationFeedback(messages[error.code] ?? 'Current location could not be retrieved.')
     },
     { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
   )
 })
+
+function validTime(input) {
+  input.setAttribute('aria-invalid', String(!input.validity.valid))
+  if (input.validity.valid) return true
+  setFormError(input === hourInput
+    ? 'Enter a whole hour from 0 to 23.'
+    : 'Enter a whole minute from 0 to 59.')
+  return false
+}
+for (const input of [hourInput, minuteInput]) {
+  input.addEventListener('input', () => {
+    if (input.getAttribute('aria-invalid') === 'true' && validTime(input)) setFormError('')
+  })
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
@@ -2051,7 +2076,18 @@ form.addEventListener('submit', (event) => {
     yearInput.focus()
     return
   }
-  if (!form.reportValidity()) return
+  if (!dayInput.value) {
+    dayInput.setAttribute('aria-invalid', 'true')
+    setFormError('Choose a valid day for this month.')
+    dayInput.focus()
+    return
+  }
+  for (const input of [hourInput, minuteInput]) {
+    if (!validTime(input)) {
+      input.focus()
+      return
+    }
+  }
   if (!validateLocation()) {
     locationInput.focus()
     return
@@ -2065,7 +2101,7 @@ form.addEventListener('submit', (event) => {
     const address = writeDateLink(window.location.href, { iso, time })
     if (address.href !== window.location.href) window.history.pushState(null, '', address)
   } catch (error) {
-    setFormError(error instanceof Error ? error.message : 'That date could not be processed.')
+    setFormError('That date could not be processed.')
   }
 })
 
@@ -2073,7 +2109,9 @@ function loadDateFromAddress() {
   const today = new Date()
   const todayIso = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-')
-  const { iso, time } = readDateLink(window.location.hash) ?? { iso: todayIso, time: '' }
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const link = readDateLink(window.location.hash)
+  const { iso, time } = link ?? { iso: todayIso, time: '' }
   const system = createCanonicalDate(iso).year > MAX_INPUT_YEAR ? 'hijri' : 'gregorian'
   syncPickerFromIso(iso, system)
   yearInput.removeAttribute('aria-invalid')
@@ -2081,24 +2119,21 @@ function loadDateFromAddress() {
   hourInput.value = hour || ''
   minuteInput.value = minute || ''
   locationInput.value = ''
-  validateLocation()
-  exploreDate(iso, time)
+  hourInput.removeAttribute('aria-invalid')
+  minuteInput.removeAttribute('aria-invalid')
+  clearLocationRequest()
+  if (!exploreDate(iso, time)) return
+  if (!link && (params.has('date') || params.has('time'))) {
+    setFormError('Invalid date in link. Showing today instead.')
+  } else if (params.has('time') && !time) {
+    setFormError('Invalid UTC time in link. Showing the date only.')
+  }
 }
 
-// Group shortcuts must not overwrite the date fragment or add history entries.
-app.addEventListener('click', (event) => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  const link = event.target.closest('.calendar-family-index a[href^="#"]')
-  if (!link) return
-  const section = document.getElementById(link.hash.slice(1))
-  if (!section) return
-
-  event.preventDefault()
-  section.tabIndex = -1
-  section.focus({ preventScroll: true })
-  section.scrollIntoView({ block: 'start' })
-})
+const watchDirectory = setupPageNavigation(app)
 
 selectPanel('overview')
 loadDateFromAddress()
+if (failedStartup) setFormError(languageFailure)
+interactions = setupInteractions()
 window.addEventListener('popstate', loadDateFromAddress)

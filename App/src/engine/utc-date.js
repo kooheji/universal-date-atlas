@@ -41,6 +41,15 @@ export function createUtcDate(
   return date
 }
 
+// Reject overflow at public calculation boundaries. Internal month/grid arithmetic
+// deliberately continues to use the normalizing createUtcDate helper.
+export function assertCivilDate(year, month, day) {
+  const date = createUtcDate(year, month, day)
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) {
+    throw new RangeError('Invalid Gregorian date')
+  }
+}
+
 export function utcTimestamp(...parts) {
   return createUtcDate(...parts).getTime()
 }

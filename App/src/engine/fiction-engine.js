@@ -1,5 +1,5 @@
 import { FICTION_SYSTEMS } from '../data/fiction-registry.js'
-import { createUtcDate, utcTimestamp } from './utc-date.js'
+import { assertCivilDate, createUtcDate, utcTimestamp } from './utc-date.js'
 
 const DAY_MS = 86400000
 const MONTHS = [
@@ -129,12 +129,17 @@ const converters = {
     secondary: 'Date-only Atlas calculation · check number 0',
   }),
   'star-wars-bby-aby': ({ year }) => ({ value: signedEra(year - 1977, 'ABY', 'BBY'), secondary: 'Atlas bridge: 1977 CE = 0 ABY' }),
-  'star-wars-standard-day': ({ year, dayOfYear }) => ({ value: `${signedEra(year - 1977, 'ABY', 'BBY')} · Standard Day ${dayOfYear}`, secondary: '365-day canonical structure · Atlas era sync' }),
+  'star-wars-standard-day': ({ year, month, day, dayOfYear, leap }) => {
+    const label = month === 2 && day === 29
+      ? 'Intercalary day'
+      : `Standard Day ${dayOfYear - (leap && month > 2 ? 1 : 0)}`
+    return { value: `${signedEra(year - 1977, 'ABY', 'BBY')} · ${label}`, secondary: 'Atlas calendar synchronization' }
+  },
   'ninxa-ahdm': ({ bahrainHijri }) => {
     if (!bahrainHijri) throw new Error('Bahrain Hijri result required')
     const ahdm = bahrainHijri.year >= 10000 ? bahrainHijri.year - 9999 : bahrainHijri.year - 10000
     if (ahdm === 0) throw new Error('AHDM has no year zero')
-    return { value: `${signed(ahdm)} AHDM · ${bahrainHijri.monthName ?? bahrainHijri.formatted.split(' ')[0]} · ${bahrainHijri.day}`, secondary: `Derived from Bahrain Hijri ${bahrainHijri.year} AH` }
+    return { value: `${signed(ahdm)} AHDM · ${bahrainHijri.monthName ?? bahrainHijri.formatted.split(' ')[0]} · ${bahrainHijri.day}`, secondary: `Derived from Bahrain Hijri ${bahrainHijri.eraYear ?? bahrainHijri.year} ${bahrainHijri.era ?? 'AH'}` }
   },
   'bsg-caprican': ({ year, month, day }) => ({ value: `${MONTHS[month - 1]} ${day}, YR${year - 1968}`, secondary: '2010 CE = YR42 · direct month/day sync' }),
   'whf-imperial': ({ year }) => ({ value: `${year + 496} IC`, secondary: 'Approved Atlas year synchronization' }),
@@ -182,6 +187,7 @@ function statusLabels(system) {
 }
 
 export function getFictionResults({ year, month, day, bahrainHijri }) {
+  assertCivilDate(year, month, day)
   const parts = dateParts(year, month, day)
   const input = { year, month, day, bahrainHijri, ...parts }
 

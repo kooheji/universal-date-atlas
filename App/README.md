@@ -28,11 +28,9 @@ The Atlas compares the same date across civil, religious, regional, historical, 
 - Andean
 - African traditional systems
 
-The **Al Zubarah & Bahrain Hijri** result is a Bahrain-focused Hijri computational model using astronomical conjunction and a calculated Makkah horizon criterion. The current implementation requires the whole lunar disc, rather than only its centre, to be above the modelled horizon.
+The **Al Zubarah & Bahrain Hijri** model uses conjunction and the Moon’s apparent altitude at Makkah sunset on day 29. If either test fails, the month completes 30 days. The 0.26° threshold is an Atlas assumption. Follow official announcements for religious observance.
 
-> Calculated Hijri results are computational models. Official lunar observations may supersede calculated dates.
-
-The model is not presented as an official religious calendar.
+Both pickers accept years 1–9999. For earlier Gregorian dates, BH means Before Hijra. These calculated projections use 1 BH immediately before 1 AH. There is no BH or BCE input. See [calculation conventions and sources](../docs/SOURCES.md#al-zubarah--bahrain-hijri).
 
 ### Chronology
 
@@ -177,7 +175,7 @@ Universal Chronology Atlas is a framework-free JavaScript application built with
 - [Temporal Polyfill](https://github.com/fullcalendar/temporal-polyfill) for calendar-aware date handling
 - `balinese-date-js-lib` for Balinese calendar data
 - `bikram-sambat` for Nepali Bikram Sambat conversion
-- `date-bengali-revised` for Bengali calendar conversion
+- `date-bengali-revised` for civil years 1402–1425 BS, followed by the 2019 Bangladesh rules
 
 The frontend does not require React, Vue, or another component framework.
 
@@ -236,7 +234,7 @@ npm run test:registry
 npm run test:provenance
 ```
 
-Run the complete regression suite with `npm test`. GitHub Actions runs the complete suite and a production build on pushes and pull requests.
+Run `npm test` for engine, registry, boundary and five-time-zone checks. Run `npm run test:hijri` separately for an exhaustive forward calculation, every supported AH day in both directions, invalid next days and month-boundary links. GitHub Actions runs the complete suite and a production build on pushes and pull requests.
 
 After installing the Playwright Chromium browser, run production-build responsive, keyboard, RTL, and axe checks with `npm run test:browser`.
 

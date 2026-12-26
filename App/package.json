@@ -1,6 +1,6 @@
 {
   "name": "universal-date-atlas",
-  "version": "0.1.3",
+  "version": "0.1.6",
   "private": true,
   "description": "A bilingual Gregorian and Bahrain Hijri date converter and atlas of world calendars, chronology, and astronomy.",
   "author": "Ahmed Alkooheji (https://kooheji.dev/)",
@@ -17,7 +17,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "npm run test:dates && npm run test:calendars && npm run test:fiction && npm run test:registry && npm run test:provenance && npm run test:assets",
+    "test": "npm run test:dates && npm run test:calendars && npm run test:fiction && npm run test:registry && npm run test:provenance && npm run test:assets && npm run test:accuracy && npm run test:zones",
+    "test:accuracy": "node --test src/engine/calculation-regression.test.js",
+    "test:zones": "node src/engine/timezone-regression.test.js",
+    "test:hijri": "node src/engine/hijri-sweep.js",
     "test:browser": "playwright test",
     "test:dates": "node src/engine/utc-date.test.js && node src/date-link.test.js",
     "test:calendars": "node src/engine/calendar-engine.test.js",
@@ -26,10 +29,15 @@
     "test:provenance": "node src/data/provenance-registry.test.js",
     "test:assets": "node src/data/asset-provenance.test.js"
   },
+  "overrides": {
+    "bikram-sambat": {
+      "eurodigit": "https://codeload.github.com/medic/eurodigit.js/tar.gz/8c41adc11b9d7f9b99d552c1633b162a3bd48165"
+    }
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
     "@playwright/test": "^1.56.1",
-    "vite": "^8.3.5"
+    "vite": "8.3.7"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

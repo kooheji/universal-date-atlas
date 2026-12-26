@@ -28,34 +28,16 @@
   text-align: right;
 }
 
-:root[lang="ar"] .date-controls input[type="number"],
-:root[lang="ar"] .sky-metric strong {
+:root[lang="ar"] .date-controls input[type="number"] {
   direction: ltr;
   text-align: right;
 }
 
-:root[lang="ar"] .sky-group[data-sky-group="planets"] .sky-metric strong {
-  direction: rtl;
-  unicode-bidi: plaintext;
-  text-align: center;
+:root[lang="ar"] :is(h1, h2, h3, h4, strong, p, small, .month-weekday, .profile-fact span) {
+  letter-spacing: normal;
+  line-height: 1.5;
 }
-
-:root[lang="ar"] :is(.date-profile-copy h2, .month-card-title, .converted-date, .culture-value, .fiction-value) {
-  direction: rtl;
-  unicode-bidi: plaintext;
-  text-align: right;
-}
-
-:root[lang="ar"] .date-profile-copy h2 {
-  letter-spacing: 0;
-  line-height: 1.25;
-}
-
-:root[lang="ar"] .fiction-value {
-  direction: ltr;
-  unicode-bidi: isolate;
-  text-align: right;
-}
+:root[lang="ar"] .date-profile-copy h2 { line-height: 1.3; }
 
 :root[lang="ar"] .calendar-card-symbol,
 :root[lang="ar"] .calendar-result-card > .calendar-card-symbol,
@@ -75,63 +57,16 @@
   margin-left: auto;
 }
 
-:root[lang="ar"] .sky-metric-symbol {
-  right: auto !important;
-  left: 10px;
-}
-
-:root[lang="ar"] :is(
-  .sky-group[data-sky-group="moon"],
-  .sky-group[data-sky-group="sun"],
-  .sky-group[data-sky-group="earth-time"],
-  .sky-group[data-sky-group="seasons"]
-) .sky-metric {
-  padding-right: 14px;
-  padding-left: 44px;
-}
-
-:root[lang="ar"] .calendar-family-index a::after {
-  direction: rtl;
-  white-space: nowrap;
-}
-
-:root[lang="ar"] .month-weekday {
-  padding-right: 2px;
-  padding-left: 2px;
-  font-size: clamp(.43rem, .7vw, .53rem);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
 :root[lang="ar"] .location-control input {
   direction: ltr;
   text-align: left;
   border-radius: 0 8px 8px 0;
 }
-
-:root[lang="ar"] .date-controls .location-button {
-  border-right: 0;
-  border-left: 1px solid var(--line-strong);
-  border-radius: 8px 0 0 8px;
+:root[lang="ar"] .month-weekday { line-height: 1.6; font-weight: 550; }
+:root[lang="ar"] :is(.sky-metric, .converted-date, .fiction-value, .culture-value) {
+  unicode-bidi: isolate;
 }
-
-:root[lang="ar"] .calendar-family-index a:first-child::after {
-  right: 0;
-  left: auto;
-}
-
-:root[lang="ar"] .calendar-family-index a:last-child::after {
-  right: auto;
-  left: 0;
-}
-
-:root[lang="ar"] .culture-note {
-  padding-right: 16px;
-  padding-left: 0;
-  border-right: 2px solid #3c424c;
-  border-left: 0;
-}
-
-:root[data-theme="light"][lang="ar"] .culture-note {
-  border-right-color: #b4ab9d;
+:root[lang="ar"] .date-profile--gregorian { border-right: 0; }
+@media (min-width: 761px) {
+  :root[lang="ar"] .date-profile--gregorian { border-inline-end: 1px solid var(--line); }
 }

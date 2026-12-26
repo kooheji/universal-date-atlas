@@ -1,5 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
-import { createUtcDate } from './utc-date.js'
+import { isLeapYear } from './date-facts.js'
+import { assertCivilDate, createUtcDate, formatIsoDate } from './utc-date.js'
 import bikramSambat from 'bikram-sambat'
 import BengaliDate from 'date-bengali-revised'
 import balineseCalendar from 'balinese-date-js-lib'
@@ -70,13 +71,50 @@ function phaseDay(tithi) {
   return tithi <= 15 ? `waxing ${tithi}` : `waning ${tithi - 15}`
 }
 
+function positiveEraYear(year) {
+  if (year < 1) throw new RangeError('Before the supported era')
+  return year
+}
+
 function bengaliDate(year, month, day) {
-  const result = new BengaliDate().fromDate(utcDate(year, month, day))
-  return `${result.day} ${BENGALI_MONTHS[result.month - 1]} ${result.year} BS`
+  // Bangladesh civil years start on 14 April. Use component input only for the
+  // older rule, within the documented modern period and outside JS years 0–99.
+  const start = (month < 4 || (month === 4 && day < 14)) ? year - 1 : year
+  if (start < 1995) throw new RangeError('Before the supported Bangladesh civil calendar')
+  const leap = isLeapYear(start + 1) // February belongs to the following CE year.
+  const lengths = [31,31,31,31,31,30,30,30,30,30,leap ? 31 : 30,30]
+  let index, number
+  if (start < 2019) {
+    const legacy = new BengaliDate().fromGregorian(year, month, day)
+    index = legacy.month - 1
+    number = legacy.day
+    if (legacy.year !== start - 593) throw new RangeError('Invalid Bengali year')
+  } else {
+    // From 1426 BS Ashwin gained one day and Falgun lost one.
+    lengths[5] = 31
+    lengths[10] -= 1
+    index = 0
+    let offset = dayDifference(utcDate(start, 4, 14), utcDate(year, month, day))
+    while (index < lengths.length && offset >= lengths[index]) offset -= lengths[index++]
+    number = offset + 1
+  }
+  if (!lengths[index] || !Number.isInteger(number) || number < 1 || number > lengths[index]) {
+    throw new RangeError('Invalid Bengali day')
+  }
+  return `${number} ${BENGALI_MONTHS[index]} ${start - 593} BS`
+}
+
+function pawukonDate(year, month, day) {
+  // Library pivot PIVOT_2000. Derive the index from UTC civil days because
+  // BalineseDate reconstructs a local Date and remaps years below 100.
+  const offset = dayDifference(utcDate(2000, 1, 18), utcDate(year, month, day))
+  const index = mod(86 + offset, 210)
+  const { SaptaWara, PancaWara, Wuku } = balineseCalendar
+  return `${SaptaWara.values[index % 7].name} ${PancaWara.values[index % 5].name} · Wuku ${Wuku.values[Math.floor(index / 7)].name}`
 }
 
 function bikramDate(year, month, day) {
-  const iso = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  const iso = formatIsoDate(utcDate(year, month, day))
   const result = bikramSambat.toBik(iso)
   return `${result.day} ${BIKRAM_MONTHS[result.month - 1]} ${result.year} BS`
 }
@@ -102,6 +140,22 @@ function siderealSolarDate(year, month, day) {
   }
 
   return { sign, day: dayDifference(ingress, date) + 1 }
+}
+
+// Find the most recent occurrence of the new-year sign, independent of the
+// Gregorian and zodiac wraps. A 20-day step cannot skip a solar month.
+function ingressYear(year, month, day, firstSign) {
+  let sample = utcDate(year, month, day)
+  for (let i = 0; i < 20; i++) {
+    if (siderealSunSign(sample) === firstSign) {
+      const y = sample.getUTCFullYear()
+      // If this sign spans 1 January, count from the preceding ingress.
+      if (sample.getUTCMonth() === 0 && siderealSunSign(utcDate(y, 1, 0)) === firstSign) return y - 1
+      return y
+    }
+    sample = new Date(+sample - 20 * DAY_MS)
+  }
+  throw new RangeError('Solar ingress unavailable')
 }
 
 function lunarReferenceDate(year, month, day) {
@@ -150,7 +204,7 @@ function nanakshahiDate(year, month, day) {
     monthIndex += 1
   }
 
-  return `${offset + 1} ${NANAKSHAHI_MONTHS[monthIndex]} ${startYear - 1468} NS`
+  return `${offset + 1} ${NANAKSHAHI_MONTHS[monthIndex]} ${positiveEraYear(startYear - 1468)} NS`
 }
 
 function islamicCivilParts(year, month, day) {
@@ -169,7 +223,7 @@ function javaneseDate(year, month, day) {
   const daysSinceEpoch = dayDifference(utcDate(1970, 1, 1, 0), date)
   const weekday = JAVANESE_WEEKDAYS[date.getUTCDay()]
   const pasaran = PASARAN[mod(daysSinceEpoch + 3, 5)]
-  return `${weekday} ${pasaran} · ${islamic.day} ${JAVANESE_MONTHS[islamic.month - 1]} ${islamic.year + 512} AJ`
+  return `${weekday} ${pasaran} · ${islamic.day} ${JAVANESE_MONTHS[islamic.month - 1]} ${positiveEraYear(islamic.year + 512)} AJ`
 }
 
 function result(id, name, family, formatted, description, status = 'ok') {
@@ -185,7 +239,7 @@ function safeResult(id, name, family, description, formatter) {
       name,
       family,
       formatted: 'Unavailable for this date',
-      description,
+      description: error?.message === 'Before the supported era' ? error.message : description,
       status: 'unsupported',
       error: error instanceof Error ? error.message : String(error),
     }
@@ -193,6 +247,7 @@ function safeResult(id, name, family, description, formatter) {
 }
 
 export function getRegionalCalendarData({ year, month, day }) {
+  assertCivilDate(year, month, day)
   let solar
   let solarError
   let lunar
@@ -217,14 +272,14 @@ export function getRegionalCalendarData({ year, month, day }) {
       return `${hinduMonth} · ${value.phaseDay}, ${year + (month >= 3 ? 57 : 56)} VS`
     }),
     safeResult('nepali-bikram-sambat', 'Bikram Sambat', 'South Asian', 'Published Nepali civil-calendar conversion.', () => bikramDate(year, month, day)),
-    safeResult('bengali', 'Bengali Calendar', 'South Asian', 'Revised civil calendar used in Bangladesh.', () => bengaliDate(year, month, day)),
+    safeResult('bengali', 'Bengali Calendar', 'South Asian', 'Bangladesh civil rules from 14 April 1995, revised in 2019. Later years are projections.', () => bengaliDate(year, month, day)),
     safeResult('tamil', 'Tamil Calendar', 'South Asian', 'Lahiri sidereal-solar reference calculation.', () => {
       const value = requireSolar()
-      return `${value.day} ${TAMIL_MONTHS[value.sign]} ${year - (month >= 4 ? 78 : 79)} Saka`
+      return `${value.day} ${TAMIL_MONTHS[value.sign]} ${positiveEraYear(ingressYear(year, month, day, 0) - 78)} Saka`
     }),
     safeResult('malayalam', 'Malayalam Calendar', 'South Asian', 'Kollam-era sidereal-solar reference calculation.', () => {
       const value = requireSolar()
-      return `${value.day} ${MALAYALAM_MONTHS[value.sign]} ${year - (value.sign >= 4 ? 824 : 825)} ME`
+      return `${value.day} ${MALAYALAM_MONTHS[value.sign]} ${positiveEraYear(ingressYear(year, month, day, 4) - 824)} ME`
     }),
     safeResult('jain', 'Jain Calendar', 'Indian', 'Jain lunisolar reference using the Vira Nirvana era.', () => {
       const value = requireLunar()
@@ -238,17 +293,13 @@ export function getRegionalCalendarData({ year, month, day }) {
     }),
     safeResult('burmese', 'Burmese Calendar', 'Southeast Asian', 'Astronomical Myanmar lunisolar reference; official watat rules can vary.', () => {
       const value = requireLunar()
-      return `${BURMESE_MONTHS[value.monthIndex]} · ${value.phaseDay}, ${year - (month >= 4 ? 638 : 639)} ME`
+      return `${BURMESE_MONTHS[value.monthIndex]} · ${value.phaseDay}, ${positiveEraYear(year - (month >= 4 ? 638 : 639))} ME`
     }),
     safeResult('khmer', 'Khmer Calendar', 'Southeast Asian', 'Astronomical Khmer lunar reference; observance can vary.', () => {
       const value = requireLunar()
       return `${KHMER_MONTHS[value.monthIndex]} · ${value.phaseDay}, ${year + 543} BE`
     }),
-    safeResult('balinese-pawukon', 'Balinese Pawukon', 'Indonesian', 'Day in the repeating 210-day Pawukon cycle.', () => {
-      const BalineseDate = balineseCalendar.BalineseDate
-      const balinese = new BalineseDate(createUtcDate(year, month, day, 12))
-      return `${balinese.saptaWara.name} ${balinese.pancaWara.name} · Wuku ${balinese.wuku.name}`
-    }),
+    safeResult('balinese-pawukon', 'Balinese Pawukon', 'Indonesian', 'Day in the repeating 210-day Pawukon cycle.', () => pawukonDate(year, month, day)),
     safeResult('javanese', 'Javanese Calendar', 'Indonesian', 'Tabular Javanese lunar date with weekday and pasaran.', () => javaneseDate(year, month, day)),
   ]
 }

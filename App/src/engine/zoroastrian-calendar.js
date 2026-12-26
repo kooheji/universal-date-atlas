@@ -1,6 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
 import { getAstronomySeasons } from './astronomy-seasons.js'
-import { createUtcDate } from './utc-date.js'
+import { assertCivilDate, createUtcDate } from './utc-date.js'
 
 const DAY_MS = 86400000
 
@@ -24,6 +24,7 @@ function fasliNewYear(year) {
 }
 
 export function getZoroastrianDate(year, month, day) {
+  assertCivilDate(year, month, day)
   const date = utcDate(year, month, day)
   let startYear = year
   let start = fasliNewYear(startYear)
@@ -35,6 +36,7 @@ export function getZoroastrianDate(year, month, day) {
 
   const dayIndex = Math.round((date - start) / DAY_MS)
   const zoroastrianYear = startYear - 631
+  if (zoroastrianYear < 1) throw new RangeError('Before the supported era')
 
   if (dayIndex >= 360) {
     return {

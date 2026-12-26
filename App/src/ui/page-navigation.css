@@ -1,0 +1,67 @@
+.footer-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+.footer-github::before {
+  content: "";
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  background: url("../assets/github/GitHub_Invertocat_White.svg") center / contain no-repeat;
+}
+:root[data-theme="light"] .footer-github::before {
+  background-image: url("../assets/github/GitHub_Invertocat_Black.svg");
+}
+
+/* Sticky keeps the button within the Atlas. Dock beside the footer on wide
+   screens and below it on phones so every footer action can scroll clear. */
+#back-to-top {
+  position: sticky;
+  z-index: 8;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  margin-inline: auto 0;
+  margin-block-start: -44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  border: 1px solid var(--control-line);
+  color: var(--accent);
+  box-shadow: 0 3px 12px rgb(0 0 0 / .14);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+#back-to-top svg { width: 22px; height: 22px; }
+#back-to-top[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  #back-to-top:hover { border-color: currentColor; background: var(--surface); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #back-to-top { transition: opacity 130ms ease-out, scale 135ms ease-out; }
+}
+@media (min-width: 1320px) {
+  #back-to-top { translate: 58px 0; }
+  :root[dir="rtl"] #back-to-top { translate: -58px 0; }
+}
+@media (max-width: 63em) {
+  #back-to-top {
+    margin-block-start: max(16px, env(safe-area-inset-bottom));
+    margin-inline-end: 6px;
+  }
+}
+@media (max-width: 760px) {
+  :root:has(#back-to-top[data-visible]) { scroll-padding-block-end: 68px; }
+}
+@media print {
+  #back-to-top { display: none; }
+}

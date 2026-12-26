@@ -6,7 +6,6 @@ export const ASSET_CATEGORIES = Object.freeze([
   'fiction-symbol',
   'inline-symbol',
   'public-site-asset',
-  'shared-icon-sprite',
 ])
 
 export const ASSET_DESIGN_ORIGINS = Object.freeze([
@@ -21,6 +20,8 @@ export const ASSET_DESIGN_ORIGINS = Object.freeze([
 
 export const ASSET_CREATION_METHODS = Object.freeze([
   'manual-vector',
+  'ai-assisted-vector',
+  'ai-generated-svg-code',
   'manual-drawing',
   'trace-from-reference',
   'programmatic',
@@ -45,6 +46,7 @@ export const ASSET_PROVENANCE_BASES = Object.freeze([
   'owner-reported',
   'repository-evidence',
   'source-file-evidence',
+  'supplied-design-package',
   'third-party-documentation',
   'unknown',
 ])
@@ -94,6 +96,7 @@ const asset = ({
   derivedFrom = '',
   notes = '',
   components = [],
+  lastReviewed = LAST_REVIEWED,
 }) => Object.freeze({
   id: id || path,
   path,
@@ -112,7 +115,7 @@ const asset = ({
   derivedFrom,
   notes,
   components: Object.freeze(components),
-  lastReviewed: LAST_REVIEWED,
+  lastReviewed,
 })
 
 const numberedPath = (directory, prefix, index) =>
@@ -172,11 +175,43 @@ const CALENDAR_GENERIC = new Set([3])
 const CALENDAR_NATIONAL_EMBLEMS = new Map([
   [13, 'Imperial chrysanthemum motif'],
   [14, 'Republic of China White Sun emblem'],
-  [15, 'Ashoka Chakra'],
 ])
+
+// Supplied drawings have their own provenance, separate from the Illustrator originals.
+const reviewVector = (file, subject, previous = false) => {
+  const eagleAndWolf = ['UCA-05-Sunrise-Eagle', 'UCA-10-Moonrise-Wolf'].includes(file)
+  const sunsetAndLights = file === 'UCA-06-Twin-Sunset' || file === 'UCA-08-Thirteen-Lights'
+  const calendar = file === 'UCA-11-Solar-Almanac'
+  const group = calendar ? 'calendar' : 'fiction'
+  return asset({
+    path: `src/assets/${group}-symbols/${file}.svg`,
+    category: group + '-symbol',
+    subject,
+    designOrigin: calendar || eagleAndWolf ? 'generic-symbol' : 'franchise-related',
+    creationMethod: 'ai-assisted-vector',
+    referenceInfluence: [
+      ...(previous ? [] : ['ai-generated-reference']),
+      ...(eagleAndWolf ? [] : calendar ? ['cultural-reference'] : ['franchise-reference']),
+    ],
+    provenanceBasis: ['supplied-design-package', 'source-file-evidence'],
+    basedOn: eagleAndWolf ? 'Sunrise Eagle and Moonrise Wolf supplied artwork package, 2026-12-24' : sunsetAndLights ? 'Twin Sunset and Thirteen Lights artwork package, 2026-12-24' : 'Atlas design collection, 2026-12-24',
+    rightsStatus: 'review-required',
+    trademarkRisk: 'review',
+    reviewClassification: 'review',
+    lastReviewed: '2026-12-24',
+    notes: eagleAndWolf
+      ? 'AI-assisted concept with separately authored SVG paths. One drawing for both placements. No publisher authorship or permission inferred.'
+      : sunsetAndLights
+      ? 'AI-assisted design study with separately constructed vector paths. No distribution permission recorded.'
+      : previous
+        ? 'Earlier design retained. The package gives no permission for distribution.'
+        : 'Vector paths drawn in code from a generated design study. No distribution permission recorded.',
+  })
+}
 
 const calendarAssets = CALENDAR_SUBJECTS.map((subject, index) => {
   const number = index + 1
+  if (number === 15) return reviewVector('UCA-11-Solar-Almanac', 'Indian National / Saka — Solar Almanac')
   const nationalEmblem = CALENDAR_NATIONAL_EMBLEMS.get(number)
   const generic = CALENDAR_GENERIC.has(number)
 
@@ -377,22 +412,44 @@ const FICTION_SUBJECTS = [
   ['EVE Online — YC Calendar', 'EVE Online', false],
 ]
 
-const fictionAssets = FICTION_SUBJECTS.map(([subject, universe, likelyMark], index) => asset({
-  path: numberedPath('fiction-symbols', 'fiction', index),
-  category: 'fiction-symbol',
-  subject,
-  designOrigin: 'franchise-related',
-  creationMethod: 'manual-vector',
-  referenceInfluence: ['ai-generated-reference', 'franchise-reference'],
-  provenanceBasis: ['owner-reported', 'source-file-evidence'],
-  basedOn: `${universe} visual identity or subject matter`,
-  rightsStatus: likelyMark ? 'trademark-reference' : 'review-required',
-  trademarkRisk: likelyMark ? 'high' : 'review',
-  reviewClassification: likelyMark ? 'likely-franchise-mark' : 'review',
-  notes: likelyMark
-    ? 'The owner manually created the SVG in Adobe Illustrator, using AI-generated and franchise references for ideation. Manual authorship does not remove the rights risk created by recognizable franchise or faction branding.'
-    : 'The owner manually created the SVG in Adobe Illustrator, using AI-generated and franchise references for ideation. The current evidence does not establish whether the design is official branding, inspired artwork, or an original chronology-specific symbol.',
-}))
+const fictionReviewCards = new Map([
+  [1, ['UCA-01-Orbit', 'Orbit']],
+  [2, ['UCA-02-Twin-Trails', 'Twin trails']],
+  [6, ['UCA-03B-Star', 'Hollow star', true]],
+  [10, ['UCA-05-Sunrise-Eagle', 'Sunrise Eagle']],
+  [11, ['UCA-06-Twin-Sunset', 'Twin Sunset']],
+  [12, ['UCA-07B-Galactic-Dial', 'Galactic dial', true]],
+  [13, ['UCA-08-Thirteen-Lights', 'Thirteen Lights']],
+  [20, ['UCA-09-Crystal-Tide', 'Crystal tide']],
+  [21, ['UCA-10-Moonrise-Wolf', 'Moonrise Wolf']],
+])
+
+const fictionAssets = FICTION_SUBJECTS.flatMap(([subject, universe, likelyMark], index) => {
+  const number = index + 1
+  // Tamrielic Era uses the existing U+2163 in the calendar registry.
+  if (number === 9) return []
+  const replacement = fictionReviewCards.get(number)
+  if (replacement) {
+    const [file, design, previous] = replacement
+    return reviewVector(file, subject + ' — ' + design, previous)
+  }
+  return asset({
+    path: numberedPath('fiction-symbols', 'fiction', index),
+    category: 'fiction-symbol',
+    subject,
+    designOrigin: 'franchise-related',
+    creationMethod: 'manual-vector',
+    referenceInfluence: ['ai-generated-reference', 'franchise-reference'],
+    provenanceBasis: ['owner-reported', 'source-file-evidence'],
+    basedOn: `${universe} visual identity or subject matter`,
+    rightsStatus: likelyMark ? 'trademark-reference' : 'review-required',
+    trademarkRisk: likelyMark ? 'high' : 'review',
+    reviewClassification: likelyMark ? 'likely-franchise-mark' : 'review',
+    notes: likelyMark
+      ? 'The owner manually created the SVG in Adobe Illustrator, using AI-generated and franchise references for ideation. Manual authorship does not remove the rights risk created by recognizable franchise or faction branding.'
+      : 'The owner manually created the SVG in Adobe Illustrator, using AI-generated and franchise references for ideation. The current evidence does not establish whether the design is official branding, inspired artwork, or an original chronology-specific symbol.',
+  })
+})
 
 const inlineAssets = [
   asset({
@@ -420,14 +477,15 @@ const inlineAssets = [
     category: 'inline-symbol',
     subject: 'Roman Republican eagle drawing',
     designOrigin: 'historical-traditional-motif',
-    creationMethod: 'manual-vector',
+    creationMethod: 'ai-generated-svg-code',
+    lastReviewed: '2026-12-23',
     referenceInfluence: ['historical-reference', 'cultural-reference'],
-    provenanceBasis: ['source-file-evidence'],
+    provenanceBasis: ['owner-reported', 'source-file-evidence'],
     basedOn: 'Roman eagle historical iconography',
     rightsStatus: 'traditional-symbol-review',
     trademarkRisk: 'low',
     reviewClassification: 'review',
-    notes: 'Inline SVG path artwork embedded in src/ui/symbols.js. It is inventoried without moving or changing the drawing.',
+    notes: 'The owner reports that an AI coding assistant directly generated these four inline SVG paths. Provider unspecified. The numbered Roman artwork takes precedence when available.',
   }),
 ]
 
@@ -496,28 +554,20 @@ const projectAndPublicAssets = [
     reviewClassification: 'review',
     notes: 'The composite raster is strongly indicative of an AI-assisted/generative workflow, but the model, prompt, source references, and post-processing history are not recorded. No exclusive-rights conclusion is made for generated portions.',
   }),
-  asset({
-    path: 'public/icons.svg',
-    category: 'shared-icon-sprite',
-    subject: 'Shared footer and social icon sprite',
+  ...['Black', 'White'].map(tone => asset({
+    path: `src/assets/github/GitHub_Invertocat_${tone}.svg`,
+    lastReviewed: '2026-12-26',
+    category: 'public-site-asset',
+    subject: `GitHub Invertocat · ${tone} · repository link`,
     designOrigin: 'third-party',
     creationMethod: 'third-party-file',
-    referenceInfluence: ['none-recorded'],
-    provenanceBasis: ['source-file-evidence'],
-    basedOn: 'Bluesky, Discord, GitHub, and X marks plus generic documentation/social icons',
+    provenanceBasis: ['source-file-evidence', 'third-party-documentation'],
+    basedOn: 'https://brand.github.com/foundations/logo',
     rightsStatus: 'trademark-reference',
-    trademarkRisk: 'high',
+    trademarkRisk: 'review',
     reviewClassification: 'review',
-    notes: 'This is a mixed sprite. Brand glyphs remain third-party marks; the repository records no icon-library source or permission grant.',
-    components: [
-      'bluesky-icon — third-party mark',
-      'discord-icon — third-party mark',
-      'github-icon — third-party mark',
-      'x-icon — third-party mark',
-      'documentation-icon — generic icon, source unrecorded',
-      'social-icon — generic icon, source unrecorded',
-    ],
-  }),
+    notes: 'Unmodified standalone SVG from the GitHub logo kit. Identifies the project repository only.',
+  })),
 ]
 
 export const ASSET_PROVENANCE = Object.freeze([

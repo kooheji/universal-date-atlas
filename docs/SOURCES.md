@@ -127,7 +127,7 @@ For example, the BBY/ABY era can be classified as a canonical fictional era whil
 
 #### Temporal and internationalization conversions
 
-Gregorian, Umm al-Qura, Islamic Civil, Persian, Hebrew, Chinese, Japanese, Minguo/ROC, Indian National, Coptic, and Ethiopic results are converted through the Temporal polyfill, with `Intl.DateTimeFormat` as a compatibility fallback.
+Gregorian, Umm al-Qura, Islamic Civil, Persian, Hebrew, Chinese, Japanese, Minguo/ROC, Indian National and Ethiopic results are converted through the Temporal polyfill, with `Intl.DateTimeFormat` as a compatibility fallback.
 
 Core implementation references:
 
@@ -143,33 +143,38 @@ The external runtime data remains an implementation dependency. A browser or dep
 
 #### Al Zubarah & Bahrain Hijri
 
-The implementation is a Bahrain-focused computational model, not the official announcement of a religious authority.
+This is an Atlas calculation for comparing civil dates. Follow official announcements for religious observance. Time input changes the Sky instant and time-dependent traditions. It does not change the civil date at sunset.
 
-The code currently does the following:
+For each outgoing month, evaluate day 29 at Makkah sunset with [Astronomy Engine](https://github.com/cosinekitty/astronomy/tree/master/source/js). The observer is at 21.4225° N, 39.8262° E, elevation 300 m, with a fixed UTC+03 civil day. Conjunction must already have occurred and the topocentric lunar centre with normal refraction must be strictly above 0.26°. This fixed disc-radius approximation is an Atlas assumption. On success the following civil morning begins the new month. Otherwise complete a 30th day and begin the next month the following morning. No new horizon test can extend the outgoing month to 31 days.
 
-- uses Makkah coordinates **21.4225° N, 39.8262° E**, with a modelled elevation of **300 m**;
-- takes a tabular Hijri month start as a search seed, then uses Astronomy Engine to find lunar conjunction;
-- considers the sunset on the conjunction date and the following date;
-- rejects a sunset if conjunction has not yet occurred;
-- calculates the Moon's topocentric altitude at Makkah sunset with normal atmospheric refraction;
-- requires the Moon centre to be more than **0.26°** above the horizon, representing the code's whole-disc-above-horizon threshold;
-- returns the following civil date as day 1;
-- supports AH input years **1–9999** and CE-to-AH conversion for CE years **1–10323**.
+The [Bahrain ministry booklet](https://www.islam.gov.bh/wp-content/uploads/2020/06/Hijjri-Booklet-1441.pdf) supplies context. The Supreme Council records [the beginning of Ramadan 1445](https://scia.gov.bh/MediaCenter/pressRelease/10MARCH2024.aspx) and [completion of 30 days before Shawwal](https://scia.gov.bh/MediaCenter/pressRelease/08APRIL2024.aspx). These are checks for individual dates. They do not establish the precise altitude threshold or a historical observation in 215 AH.
 
-Recorded sources:
+**Direct lookup and verification.** An Islamic tabular date seeds the search for a conjunction. A passing first sunset after conjunction synchronizes the sequence. For a failed sunset, the engine finds the previous month start and evaluates the day-29 and completion rules. Both directions, day choices, grids, links and the fictional AHDM mapping use the same boundaries. A bounded cache stores only resolved civil starts. `npm run test:hijri` verifies each boundary by an independent forward computation from 0622-07-18 without tabular seeds. Both paths use the same ephemeris. Agreement is evidence of calendar consistency, not proof of historical lunar visibility.
 
-- [The Islamic Calendar: A Guidance Booklet](https://www.islam.gov.bh/wp-content/uploads/2020/06/Hijjri-Booklet-1441.pdf), Kingdom of Bahrain — official calendar context.
-- [Astronomy Engine](https://github.com/cosinekitty/astronomy) — conjunction, sunset, equatorial position, and horizon calculations.
+The 29th of Ramadan 215 ends before the Shawwal conjunction. On 23 November 830 the centre at Makkah sunset is about 0.209° above the apparent horizon. Waiting for another qualifying sunset would yield 31 days. Completion makes 24 November the first civil day of Shawwal, keeping the following month start unchanged.
 
-The primary publication establishing the exact `0.26°` Makkah criterion has not yet been recorded. That gap is explicit, so this entry remains `under-review`. The formula was not changed during the provenance phase.
+**Limits.** Both input systems cover years 1–9999. AH conversion can produce Gregorian links through `+010323-10-23`. The last boundary is exclusive. On earlier CE dates the Bahrain model extends backwards with 1 BH immediately preceding 1 AH. Signed years are internal arithmetic. Other nonpositive historical eras may be unavailable. Neither BCE nor BH input is offered. Extreme dates extrapolate an astronomical model beyond modern verification.
 
-#### Direct external-library conversions
+#### Civil and historical choices
+
+- **Bangladesh** uses a conservative lower bound of 14 April 1995 (1402 BS) based on [the adoption history](https://www.newagebd.net/print/article/99462). For 1402–1425 BS the library receives numeric civil components. From 1426 BS the first six months contain 31 days each. Falgun has 29 days or 30 when the following Gregorian February is in a leap year. Other months have 30. See [Bangla Academy reporting](https://www.dhakatribune.com/bangladesh/191106/ashshin-in-31-days-in-revised-bangla-calendar) and [fixed national dates](https://bdnews24.com/lifestyle/bangladesh-reworks-bangla-calendar-to-match-national-days-with-west). Future rules are projections. No claims are made about earlier regional Bengali variants.
+- **Pawukon** computes UTC day differences from the library’s 18 January 2000 pivot at index 86 modulo 210. It uses library names without invoking local-date constructors. Early results extend that cycle mathematically.
+- **Malayalam and Tamil** retain the approximate Lahiri sidereal model sampled at noon UTC. The year follows the last Chingam or Chithirai ingress respectively. [Kerala Tourism](https://www.keralatourism.org/malayalam-calendar) anchors the 1200 ME comparison. Ingress conventions can shift civil dates.
+- **Coptic** uses [Julian 29 August 284](https://ccdl.claremont.edu/digital/api/collection/cce/id/404/download#page=2), JD 1825029.5, followed by a repeating 365, 365, 366, 365 day pattern. The calendar and Era of Martyrs share this count. Earlier dates carry a pre-epoch explanation.
+- **Seleucid** follows the [West Syrian 1 October Julian reckoning](https://almuslih.org/wp-content/uploads/2024/11/Palmer-A-Brock-S-Hoyland-R-The-Seventh-Century.pdf#page=35). The [Babylonian and Macedonian traditions](https://www.iranicaonline.org/articles/seleucid-era/) differ. Both Roman AUC cards use the same proleptic Julian year plus 753.
+- **Japanese** is limited to the modern solar period from [1873](https://www.ndl.go.jp/koyomi/chapter1/s3.html) through the current UTC year. Runtime data supplies the era, including [1 May 2019](https://japan.kantei.go.jp/98_abe/statement/201904/_00001.html). East Asian related year zero is formatted as 1 BCE.
+- **Chronology** uses midnight UTC for JD, MJD and POSIX. GPS weeks and days are elapsed civil counts without leap-second offsets. ISO week years and ordinal years use four digits or a sign and six digits outside 0000–9999. The [Revised Julian helper](https://www.timeanddate.com/calendar/revised-julian-calendar.html) uses century remainders 200 and 600 modulo 900 and aligns with Gregorian 1923.
+- **Xiuhpohualli** uses a continuous 365-day cycle. The Atlas alignment sets 23 February 2025 to Atlcahualo 1 and never restarts at Gregorian New Year. This reference makes no claim to a uniquely historical correlation.
+- **Planetary hours** divide the current sunrise-to-sunset or sunset-to-sunrise interval into twelve. The ruling weekday comes from the most recent sunrise in local mean solar time by longitude. This avoids requiring an inferred political time zone. Without suitable crossings within the search window the hour is unavailable. Seasonal tradition dates remain fixed conventions.
+- **Galactic Standard Calendar** uses an Atlas convention in which 29 February is unnumbered. The next day is day 60 and 31 December is day 365, regardless of leap status. This is a fictional mapping.
+
+#### External calendar libraries
 
 | System | Dependency | Current evidence |
 | --- | --- | --- |
-| Bengali revised calendar | [`date-bengali-revised`](https://github.com/commenthol/date-bengali-revised) | Medium; exact government revision source still needed. |
+| Bengali revised calendar | [`date-bengali-revised`](https://github.com/commenthol/date-bengali-revised) | Component-based legacy rule only. The 2019 revision is calculated separately. |
 | Nepali Bikram Sambat | [`bikram-sambat`](https://github.com/medic/bikram-sambat) | Medium; primary civil tables still needed. |
-| Balinese Pawukon | [`balinese-date-js-lib`](https://github.com/peradnya/balinese-date-js-lib) | Medium; library supplies sapta wara, panca wara, and wuku. |
+| Balinese Pawukon | [`balinese-date-js-lib`](https://github.com/peradnya/balinese-date-js-lib) | The library supplies the cycle reference and names. |
 
 #### Historical reconstructions
 
@@ -213,7 +218,7 @@ The registered coverage includes:
 - Greenwich sidereal time and the Julian astronomical instant;
 - solar longitude, orbital-season progress, hemisphere seasons, equinoxes, solstices, and nearest seasonal events.
 
-Date-only calculations use **12:00 UTC**. Optional time is UTC. The Atlas derives labels such as phase names and hemisphere season names from calculated angles and event times; those labels are display algorithms layered on the library results.
+Date-only calculations use **12:00 UTC**. Optional time is UTC. Moon–Sun longitude difference is distinct from the illumination phase angle. J2000 equatorial directions are transformed to B1875 for constellation lookup. The Atlas derives labels such as phase names and hemisphere season names from calculated angles and event times; those labels are display algorithms layered on the library results.
 
 ### Traditions
 
@@ -268,7 +273,7 @@ The automated report currently records:
 | Implemented systems requiring research | 73 |
 | Explicit historical reconstructions | 5 |
 | Atlas-synchronized systems | 23 |
-| Systems backed by external libraries | 57 |
+| Systems backed by external libraries | 56 |
 
 The counts come from registry metadata, not marketing estimates. A system can appear in more than one row—for example, an under-review reconstruction can still use Astronomy Engine and therefore have a software source.
 

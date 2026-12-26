@@ -2,7 +2,7 @@
 
 # Universal Chronology Atlas
 
-### One date. Every system.
+### Compare a date across calendars
 
 Explore a single day across calendars, historical chronologies, astronomy, cultural traditions, and fictional universes.
 
@@ -63,7 +63,15 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-GitHub Actions runs the engine tests, production build, and Chromium browser suite on pushes and pull requests. From the repository root, run `python3 tools/package_site.py v0.1.3` to package that exact tag for self-hosting. The ZIP includes the built site, `third-party-licenses.md`, and supplemental dependency license texts in `third-party/`.
+GitHub Actions runs the engine tests, production build and Chromium browser suite on pushes and pull requests. Run `npm run test:hijri` inside `App/` for the full 119,988-month sweep.
+
+## Self-hosting
+
+Download the portable ZIP and its SHA-256 file from [Releases](https://github.com/kooheji/universal-date-atlas/releases). Verify the checksum, then extract the site into a dedicated document root. Keep the `assets/` and `third-party/` directories and `third-party-licenses.md` together with `index.html`. The portable site runs in the browser without a tracking service.
+
+To reproduce the ZIP from a matching Git tag, run `python3 tools/package_site.py v0.1.6` at the repository root. The script builds the tagged source and writes the ZIP to `dist/`. Installation uses the npm registry and a pinned GitHub archive for eurodigit unless the required packages are already cached.
+
+The footer opens bilingual About & Credits. Fiction links directly to the publisher notices. See [the artwork inventory](docs/ASSETS.md) for provenance and review flags.
 
 ## Project structure
 
@@ -72,7 +80,7 @@ GitHub Actions runs the engine tests, production build, and Chromium browser sui
 ├── App/
 │   ├── public/              # Favicons, social preview, manifest, robots, sitemap
 │   ├── src/
-│   │   ├── assets/          # Original calendar and tradition artwork
+│   │   ├── assets/          # Calendar and tradition artwork
 │   │   ├── data/            # Calendar and fiction registries
 │   │   ├── engine/          # Date, calendar, astronomy, culture, and fiction logic
 │   │   ├── ui/              # Symbols and optional WebGL artwork
@@ -102,5 +110,5 @@ Corrections, stronger historical sources, accessibility improvements, additional
 
 This repository does not yet include a project license. Public source access does not by itself grant reuse rights. Before licensing, the project owner should confirm ownership and permitted use of the original code, SVG artwork, icons, social assets, and fictional-universe references.
 
-See [the open-source readiness review](App/OPEN_SOURCE_REVIEW.md) for the recommended checklist. No rights to third-party artwork, names, or trademarks should be assumed.
+See [the rights and dependency review](App/OPEN_SOURCE_REVIEW.md) for the recommended checklist. No rights to third-party artwork, names, or trademarks should be assumed.
 

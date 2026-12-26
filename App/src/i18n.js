@@ -1,8 +1,74 @@
 const ARABIC = {
+  'Date system': 'نوع التاريخ',
+  'Calculated date. The official announcement may differ.': 'تاريخ محسوب قد يختلف عن الإعلان الرسمي.',
+  'Bahrain model using Makkah sunset and month completion. Follow official announcements for observance.': 'نموذج البحرين يعتمد غروب الشمس في مكة وإكمال عدّة الشهر. يُرجى اتّباع الإعلانات الرسمية للعبادات.',
+  'Choose a valid day for this month.': 'اختر يوماً صالحاً لهذا الشهر.',
+  'Invalid date in link. Showing today instead.': 'التاريخ في الرابط غير صالح. يُعرض تاريخ اليوم.',
+  'Invalid UTC time in link. Showing the date only.': 'التوقيت العالمي في الرابط غير صالح. يُعرض التاريخ فقط.',
+  'Day counts and Unix time use 00:00 UTC. Sky uses the selected time or noon UTC.': 'يُحسب عدّ الأيام ووقت يونكس عند ٠٠:٠٠ بالتوقيت العالمي. تستخدم السماء الوقت المحدد أو الظهر بالتوقيت العالمي.',
+  'Julian date at 00:00 UTC.': 'التاريخ اليولياني عند منتصف الليل بالتوقيت العالمي.',
+  'Julian date at 00:00 UTC minus 2,400,000.5.': 'التاريخ اليولياني عند منتصف الليل بالتوقيت العالمي مطروحاً منه ٢٬٤٠٠٬٠٠٠٫٥.',
+  'Civil weeks since 6 January 1980, without GPS clock offsets.': 'الأسابيع المدنية منذ ٦ يناير ١٩٨٠ دون فروق توقيت نظام تحديد المواقع.',
+  'Civil day in the GPS week. Sunday is day 0.': 'اليوم المدني في أسبوع نظام تحديد المواقع. يبدأ العد من الصفر يوم الأحد.',
+  'At 00:00 UTC on the selected date, in seconds since 1 January 1970.': 'عند منتصف الليل بالتوقيت العالمي للتاريخ المختار، بالثواني منذ ١ يناير ١٩٧٠.',
+  'Bangladesh civil rules from 14 April 1995, revised in 2019. Later years are projections.': 'تقويم بنغلاديش المدني من ١٤ أبريل ١٩٩٥، عُدّل في ٢٠١٩. السنوات المستقبلية تقديرية.',
+  'Before the Era of Martyrs': 'قبل عصر الشهداء',
+  'Before the supported era': 'قبل بداية الحقبة المدعومة',
+  'Japanese era dates are shown from 1873 through the current UTC year.': 'تُعرض الحقب اليابانية من ١٨٧٣ حتى السنة الحالية بالتوقيت العالمي.',
+  'Varro epoch of 753 BCE, using the Julian calendar year.': 'تأريخ فارو من ٧٥٣ ق.م باستخدام السنة اليوليانية.',
+  'West Syrian reckoning beginning on 1 October 312 BCE in the Julian calendar.': 'الحساب السرياني الغربي من ١ أكتوبر ٣١٢ ق.م بالتقويم اليولياني.',
+  'Continuous 365-day Atlas reference anchored on 23 February 2025. Historical correlations vary.': 'دورة مرجعية متصلة من ٣٦٥ يوماً تبدأ في ٢٣ فبراير ٢٠٢٥. تختلف المطابقات التاريخية.',
+  'Moon–Sun Longitude Difference': 'فرق الطول بين القمر والشمس',
+  'Ecliptic phase cycle': 'دورة الأطوار على مسار البروج',
+  'One twelfth of the local day or night. The last sunrise sets the weekday using local mean solar time.': 'جزء من اثني عشر من النهار أو الليل المحلي. يُحدّد اليوم من آخر شروق بالتوقيت الشمسي المحلي المتوسط.',
+  'Before Hijra (BH). Calculated extension before 1 AH.': 'قبل الهجرة. امتداد حسابي للتقويم قبل السنة الهجرية الأولى.',
+  'No local solar interval': 'تعذر تحديد فترة شمسية محلية',
+  'No usable sunrise and sunset near this time.': 'لم يتوفر شروق وغروب مناسبان قرب هذا الوقت.',
+  'Fixed conventional dates. Sky shows the calculated seasonal events.': 'تواريخ اصطلاحية ثابتة. تعرض السماء الأحداث الفصلية المحسوبة.',
+  'Atlas mapping with 29 February outside the 365 numbered days.': 'مطابقة الأطلس تضع ٢٩ فبراير خارج الأيام المرقمة البالغ عددها ٣٦٥ يوماً.',
+  'Atlas calendar synchronization': 'مزامنة تقويم الأطلس',
   'Universal Chronology Atlas': 'أطلس التسلسل الزمني العالمي',
-  'One date.': 'تاريخ واحد.',
-  'Every system.': 'كل الأنظمة.',
-  'Explore a single day across calendars, chronologies, astronomy, culture, history and fiction.': 'استكشف يوماً واحداً عبر التقاويم والتسلسلات الزمنية والفلك والثقافة والتاريخ والخيال.',
+  'Lunar month': 'الشهر القمري',
+  Compare: 'قارن بين', calendars: 'التقاويم',
+  'Display preferences': 'تفضيلات العرض', 'Colour theme': 'مظهر الصفحة', Language: 'اللغة',
+  'Animate artwork': 'تحريك الرسوم', 'Date explorer': 'اختيار التاريخ', 'Atlas sections': 'أقسام الأطلس',
+  'Project links': 'روابط المشروع', 'Calendar groups': 'مجموعات التقاويم',
+  'Chronology groups': 'مجموعات التسلسل الزمني', 'Tradition groups': 'مجموعات التقاليد',
+  'Fiction universe groups': 'العوالم الخيالية', 'Fictional chronologies': 'التسلسلات الزمنية الخيالية',
+  'CE · Gregorian': 'م · التقويم الميلادي', 'AH · Bahrain Hijri': 'هـ · التقويم الهجري للبحرين',
+  'Hour (UTC)': 'الساعة (UTC)',
+  'Years 1–9999 CE or AH. Sky defaults to noon UTC.': 'السنوات من ١ إلى ٩٩٩٩ م أو هـ. تُحسب مواقع الأجرام ظهرًا بالتوقيت العالمي ما لم تحدد وقتًا.',
+  'Optional latitude, longitude (26.22, 50.58). Coordinates stay out of shared links.': 'خط العرض ثم خط الطول اختياريان (⁦26.22, 50.58⁩). لا تُضمَّن الإحداثيات في الروابط.',
+  'This section could not be calculated. Try another date.': 'تعذّر حساب نتائج هذا القسم. جرّب تاريخًا آخر.',
+  'That date could not be processed.': 'تعذّرت معالجة هذا التاريخ. تحقّق من التاريخ ثم حاول مجددًا.',
+  'That date system is unavailable for this value.': 'هذا التقويم غير متاح للتاريخ المختار.',
+  'That year is outside the supported range.': 'السنة خارج النطاق المدعوم.',
+  'That month is unavailable.': 'هذا الشهر غير متاح.',
+  'Enter a whole hour from 0 to 23.': 'أدخل الساعة بعدد صحيح من ٠ إلى ٢٣.',
+  'Enter a whole minute from 0 to 59.': 'أدخل الدقائق بعدد صحيح من ٠ إلى ٥٩.',
+  'CE year must be a whole number between 1 and 9999.': 'أدخل السنة الميلادية بعدد صحيح من ١ إلى ٩٩٩٩.',
+  'AH year must be a whole number between 1 and 9999.': 'أدخل السنة الهجرية بعدد صحيح من ١ إلى ٩٩٩٩.',
+  'The displayed date is outside the 1–9999 AH input range.': 'التاريخ المعروض خارج نطاق الإدخال الهجري من سنة ١ إلى ٩٩٩٩ هـ.',
+  'The displayed date is outside the 1–9999 CE input range.': 'التاريخ المعروض خارج نطاق الإدخال الميلادي من سنة ١ إلى ٩٩٩٩ م.',
+  'Current location is not supported by this browser.': 'لا يدعم هذا المتصفح تحديد الموقع. أدخل الإحداثيات يدويًا.',
+  'Getting current location…': 'جارٍ تحديد موقعك…',
+  'Current coordinates added.': 'أُضيفت إحداثيات موقعك.',
+  'Location permission was denied.': 'رُفض إذن الوصول إلى موقعك. يمكنك إدخال الإحداثيات يدويًا.',
+  'Current location is unavailable.': 'موقعك غير متاح حاليًا. أدخل الإحداثيات يدويًا.',
+  'Location request timed out.': 'انتهت مهلة تحديد الموقع. حاول مجددًا أو أدخل الإحداثيات يدويًا.',
+  'Current location could not be retrieved.': 'تعذّر تحديد الموقع. أدخل الإحداثيات يدويًا.',
+  'Outside the supported civil calendar': 'خارج نطاق التقويم المدني المدعوم',
+  'The Atlas supports the Bangladesh civil calendar from 14 April 1995. Earlier regional rules varied.': 'يدعم الأطلس التقويم المدني لبنغلاديش بدءًا من ١٤ أبريل ١٩٩٥. قبل ذلك كانت القواعد تختلف باختلاف المنطقة.',
+  'Calendar unavailable': 'التقويم غير متاح', Unavailable: 'غير متاح',
+  'Outside the supported astronomical range': 'خارج النطاق المدعوم للحسابات الفلكية',
+  'Month grid could not be calculated': 'تعذّر حساب أيام الشهر',
+  'Calculated regional Hijri model; dates before its astronomical range are unavailable.': 'نموذج هجري إقليمي محسوب. لا تتوفر تواريخ تسبق نطاقه الفلكي.',
+  'Conversion unavailable': 'التحويل غير متاح', 'Bahrain Hijri result required': 'يتطلب التحويل نتيجة التقويم الهجري للبحرين',
+  'Predates Year I': 'قبل السنة الأولى', 'Atlas year mapping': 'مطابقة السنوات وفق الأطلس',
+  'Day counts and eras': 'عدّ الأيام والحقب', 'Calendar conversions': 'تحويل التواريخ',
+  'The sky on this date': 'السماء في هذا التاريخ', 'Cultural and symbolic readings': 'قراءات ثقافية ورمزية',
+  'Dates in fictional worlds': 'التواريخ في العوالم الخيالية',
+  'The Atlas maps fictional timelines to Earth dates, grouped by universe.': 'يربط الأطلس أحداث كل عالم خيالي بتواريخ على الأرض، ويعرض التواريخ بحسب عوالمها.',
   'a kooheji.dev tool': 'أداة من ⁦kooheji.dev⁩',
   'Year': 'السنة', Month: 'الشهر', Day: 'اليوم', Hour: 'الساعة', Minute: 'الدقيقة', Location: 'الموقع', Coordinates: 'الإحداثيات',
   'Explore Date': 'استكشف التاريخ', 'City or coordinates': 'مدينة أو إحداثيات',
@@ -21,11 +87,12 @@ const ARABIC = {
   'Era systems, continuous day counts, scientific dating systems and historical ways of numbering time.': 'أنظمة الحقب والعدّ المستمر للأيام وأساليب التأريخ العلمية والتاريخية.',
   'The sky on this date.': 'السماء في هذا التاريخ.',
   'How traditions describe this date.': 'كيف تصف التقاليد هذا التاريخ.',
-  'Astrological, historical, religious, folkloric and modern-esoteric systems are identified explicitly and kept separate from astronomical observations.': 'تُعرض الأنظمة الفلكية والتاريخية والدينية والفولكلورية والروحانية الحديثة بوضوح وبمعزل عن الرصد الفلكي.',
+  'Astrological, historical, religious, folkloric and modern-esoteric systems are identified explicitly and kept separate from astronomical observations.': 'تُعرض الأنظمة التنجيمية والتاريخية والدينية والفولكلورية والروحانية الحديثة بوضوح وبمعزل عن الرصد الفلكي.',
   'Across imagined histories and worlds.': 'عبر التواريخ والعوالم المتخيلة.',
   'Systems are grouped by universe. Canonical conversions, approximations and unresolved real-world mappings are identified separately.': 'تُجمع الأنظمة حسب العالم الخيالي، مع تمييز التحويلات الرسمية والتقريبات والروابط غير المحسومة بالعالم الحقيقي.',
   'About these results': 'حول هذه النتائج',
   'Astrology, zodiac traditions and symbolic date systems are cultural frameworks rather than astronomical measurements. Astronomy results elsewhere in this atlas describe calculated physical positions.': 'التنجيم وتقاليد الأبراج وأنظمة التاريخ الرمزية أطر ثقافية وليست قياسات فلكية. وتصف نتائج قسم السماء المواضع الفيزيائية المحسوبة.',
+  'Back to top': 'العودة إلى أعلى الصفحة',
   'Project:': 'المشروع:', 'View this project on GitHub': 'اعرض المشروع على GitHub',
   'Dark view': 'الوضع الداكن', 'Light view': 'الوضع الفاتح', English: 'الإنجليزية', Arabic: 'العربية', 'Use current location': 'استخدم موقعك الحالي',
 
@@ -156,7 +223,6 @@ const ARABIC_DESCRIPTIONS = {
   'Perennial reform calendar with thirteen 28-day months and intercalary days.': 'تقويم إصلاحي دائم يتألف من ثلاثة عشر شهراً، في كل منها ٢٨ يوماً، مع أيام إضافية.',
   'Twelve-month perennial proposal arranged as four equal 91-day quarters.': 'مقترح تقويم دائم من اثني عشر شهراً، مرتب في أربعة أرباع متساوية من ٩١ يوماً.',
   'Republican date using the autumn-equinox-at-Paris method of the original calendar.': 'تاريخ جمهوري وفق طريقة الاعتدال الخريفي في باريس المعتمدة في التقويم الأصلي.',
-  'Bahrain model using the published Makkah horizon criterion; observations may supersede it.': 'نموذج بحريني يستخدم معيار أفق مكة المنشور؛ وقد تحل الرؤية الفعلية محل الحساب.',
   'Saudi Umm al-Qura calculated Hijri calendar.': 'تقويم أم القرى الهجري الحسابي السعودي.',
   'Arithmetic tabular Islamic calendar.': 'تقويم إسلامي جدولي حسابي.',
   'Solar calendar used officially in Iran.': 'تقويم شمسي مستخدم رسمياً في إيران.',
@@ -276,24 +342,24 @@ const ARABIC_DESCRIPTIONS = {
   'New Reckoning month and day, intentionally omitting an invented age-year.': 'شهر ويوم الحساب الجديد، مع حذف سنة الحقبة المختلقة عمداً.',
   'Eldarin season and day synchronized to the modern seasonal year.': 'فصل ويوم إلداريان متزامنان مع السنة الفصلية الحديثة.',
   'Tamrielic weekday and month names synchronized directly to the selected date.': 'أسماء يوم الأسبوع والشهر في تامريل متزامنة مباشرة مع التاريخ المحدد.',
-  'Fourth Era year using the approved one-year-per-year Atlas synchronization.': 'سنة العصر الرابع وفق مزامنة الأطلس المعتمدة سنةً بسنة.',
+  'Fourth Era year using the one-year-per-year Atlas synchronization.': 'سنة العصر الرابع وفق مطابقة الأطلس سنةً بسنة.',
   'Terra-standard check, year fraction, year and millennium notation.': 'ترميز تيرا المعياري للتحقق وجزء السنة والسنة والألفية.',
-  'Battle of Yavin era using the approved 1977 CE Atlas synchronization.': 'حقبة معركة يافين وفق مزامنة الأطلس المعتمدة مع سنة ١٩٧٧ م.',
+  'Battle of Yavin era using the 1977 CE Atlas synchronization.': 'حقبة معركة يافين وفق مطابقة الأطلس مع سنة ١٩٧٧ م.',
   'Atlas-synchronized ABY/BBY year and standard ordinal day without invented month names.': 'سنة ABY/BBY ويوم ترتيبي معياري متزامنان مع الأطلس من دون اختلاق أسماء أشهر.',
   'Project-canon chronology derived from the Atlas Bahrain Hijri date, with no year zero.': 'تسلسل زمني رسمي للمشروع مشتق من تاريخ البحرين الهجري في الأطلس ومن دون سنة صفر.',
   'Caprican YR year with direct modern month/day synchronization.': 'سنة YR الكابريكية مع مزامنة حديثة مباشرة للشهر واليوم.',
-  'Imperial Calendar year under the approved Atlas synchronization.': 'سنة التقويم الإمبراطوري وفق مزامنة الأطلس المعتمدة.',
-  'Bretonnian year under the approved Atlas synchronization.': 'السنة البريتونية وفق مزامنة الأطلس المعتمدة.',
-  'Gospodar year under the approved Atlas synchronization.': 'سنة غوسبودار وفق مزامنة الأطلس المعتمدة.',
-  'Dwarf year under the approved Atlas synchronization.': 'سنة الأقزام وفق مزامنة الأطلس المعتمدة.',
-  'Dark Portal era using the approved 2004 CE to 25 ADP synchronization.': 'حقبة البوابة المظلمة وفق المزامنة المعتمدة بين ٢٠٠٤ م و٢٥ ADP.',
+  'Imperial Calendar year under the Atlas synchronization.': 'سنة التقويم الإمبراطوري وفق مطابقة الأطلس.',
+  'Bretonnian year under the Atlas synchronization.': 'السنة البريتونية وفق مطابقة الأطلس.',
+  'Gospodar year under the Atlas synchronization.': 'سنة غوسبودار وفق مطابقة الأطلس.',
+  'Dwarf year under the Atlas synchronization.': 'سنة الأقزام وفق مطابقة الأطلس.',
+  'Dark Portal era using the 2004 CE to 25 ADP synchronization.': 'حقبة البوابة المظلمة وفق مطابقة الأطلس بين ٢٠٠٤ م و٢٥ ADP.',
   'King’s Calendar year derived from its relation to the Dark Portal era.': 'سنة تقويم الملك مشتقة من علاقتها بحقبة البوابة المظلمة.',
   'Sun and Astral/Umbral Moon synchronized to modern month/day without a fictional year.': 'الشمس والقمر النجمي/الظلي متزامنان مع الشهر واليوم الحديثين من دون سنة خيالية.',
   'Reconstructed modern seasonal synchronization showing festival-day and savaed position.': 'مزامنة فصلية حديثة معاد بناؤها تعرض يوم المهرجان وموضعه.',
-  'Named Chantry month and Dragon Age year using the approved Atlas bridge.': 'شهر التشانترية المسمّى وسنة دراغون إيج وفق رابط الأطلس المعتمد.',
-  'Named Tevinter month and TE year using the approved Atlas bridge.': 'شهر تيفينتر المسمّى وسنة TE وفق رابط الأطلس المعتمد.',
+  'Named Chantry month and Dragon Age year using the Atlas bridge.': 'شهر التشانترية المسمّى وسنة دراغون إيج وفق مطابقة الأطلس.',
+  'Named Tevinter month and TE year using the Atlas bridge.': 'شهر تيفينتر المسمّى وسنة TE وفق مطابقة الأطلس.',
   'Elven FA year without fabricating an Elven month or day.': 'سنة FA للإلف من دون اختلاق شهر أو يوم إلفي.',
-  'Moon-style month wording and AC year using the approved Atlas bridge.': 'صياغة شهر قمرية وسنة AC وفق رابط الأطلس المعتمد.',
+  'Moon-style month wording and AC year using the Atlas bridge.': 'صياغة شهر قمرية وسنة AC وفق مطابقة الأطلس.',
   'YC year from the explicit YC0 Earth-year connection, allowing negative values.': 'سنة YC مشتقة من الربط الصريح بين YC0 والسنة الأرضية، مع السماح بالقيم السالبة.',
 }
 
@@ -301,6 +367,18 @@ const ARABIC_TEXT = { ...ARABIC, ...ARABIC_DESCRIPTIONS }
 const ARABIC_CASE_INSENSITIVE = Object.fromEntries(Object.entries(ARABIC_TEXT).map(([key, value]) => [key.toLocaleLowerCase('en'), value]))
 
 const TERMS = {
+  Tamuz: 'تموز', Amshir: 'أمشير', Nehasse: 'نِهاسي',
+  Hearthfire: 'نار الموقد', Frostfall: 'حلول الصقيع', Dragon: 'التنين', Lammas: 'لاماس', Savaed: 'سافايد',
+  Sundas: 'سنداس', Morndas: 'مورنداس', Tirdas: 'تيرداس', Middas: 'ميداس', Turdas: 'تورداس', Fredas: 'فريداس', Loredas: 'لوريداس',
+  Wintermarch: 'وينترمارش', Guardian: 'الحارس', Drakonis: 'دراكونيس', Cloudreach: 'كلاودريتش', Bloomingtide: 'موسم التفتح', Justinian: 'جوستينيان',
+  Solace: 'العزاء', Kingsway: 'درب الملوك', Harvestmere: 'هارفستمير', Firstfall: 'فيرستفول', Haring: 'هارينغ',
+  Verimensis: 'فيريمينسيس', Pluitanis: 'بلويتانيس', Nubulis: 'نوبوليس', Eluviesta: 'إلوفيستا', Molioris: 'موليوريس', Ferventis: 'فيرفنتيس',
+  Solis: 'سوليس', Matrinalis: 'ماتريناليس', Parvulis: 'بارفوليس', Frumentum: 'فرومنتوم', Umbralis: 'أومبراليس', Cassus: 'كاسوس',
+  Yule: 'يول', Afteryule: 'أفتريول', Solmath: 'سولماث', Rethe: 'ريث', Astron: 'أسترون', Thrimidge: 'ثريميدج', Forelithe: 'فورلايث',
+  Lithe: 'لايث', Overlithe: 'أوفرلايث', Afterlithe: 'أفترلايث', Wedmath: 'ويدماث', Halimath: 'هاليماث', Winterfilth: 'وينترفيلث', Blotmath: 'بلوت ماث', Foreyule: 'فوريول',
+  Yestarë: 'يستاري', Narvinyë: 'نارفينيه', Nénimë: 'نينيمي', Súlimë: 'سوليمي', Víressë: 'فيريسي', Lótessë: 'لوتيسي', Nárië: 'ناريه',
+  Enderi: 'إنديري', Loëndë: 'لويندي', Cermië: 'كيرميه', Úrimë: 'أوريمي', Yavannië: 'يافانيه', Narquelië: 'ناركيليه', Hísimë: 'هيسيمي', Ringarë: 'رينغاري',
+  Mettarë: 'ميتاري', Tuilérë: 'تويليري', Cormarë: 'كورماري', Yáviérë: 'يافييري', Tuilë: 'تويلي', Lairë: 'لايري', Yávië: 'يافيه', Quellë: 'كويلي', Hrívë: 'هريفي', Coirë: 'كويري',
   January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو',
   July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر',
   Sunday: 'الأحد', Monday: 'الاثنين', Tuesday: 'الثلاثاء', Wednesday: 'الأربعاء', Thursday: 'الخميس', Friday: 'الجمعة', Saturday: 'السبت',
@@ -409,16 +487,16 @@ const TERMS = {
   'Al-Ṭarf': 'الطرف', 'Al-Jabha': 'الجبهة', 'Al-Zubra': 'الزبرة', 'Al-Ṣarfa': 'الصرفة', 'Al-ʿAwwāʾ': 'العواء', 'Al-Simāk': 'السماك', 'Al-Ghafr': 'الغفر', 'Al-Zubānā': 'الزبانا', 'Al-Iklīl': 'الإكليل', 'Al-Qalb': 'القلب', 'Al-Shawla': 'الشولة', 'Al-Naʿāʾim': 'النعائم', 'Al-Balda': 'البلدة',
   'Saʿd al-Dhābiḥ': 'سعد الذابح', 'Saʿd Bulaʿ': 'سعد بلع', 'Saʿd al-Suʿūd': 'سعد السعود', 'Saʿd al-Akhbiya': 'سعد الأخبية', 'Al-Fargh al-Muqdim': 'الفرغ المقدم', 'Al-Fargh al-Muʾakhkhar': 'الفرغ المؤخر', 'Al-Rishāʾ': 'الرشاء',
   Imbolc: 'إيمبولك', Beltane: 'بيلتين', Lughnasadh: 'لوناسا', Samhain: 'ساوين', Equinox: 'اعتدال', equinox: 'اعتدال', Solstice: 'انقلاب', solstice: 'انقلاب',
-  Birch: 'البتولا', Rowan: 'الروان', Ash: 'الرماد', Alder: 'الألدر', Willow: 'الصفصاف', Hawthorn: 'الزعرور', Oak: 'البلوط', Holly: 'الهولي', Hazel: 'البندق', Vine: 'الكرمة', Ivy: 'اللبلاب', Reed: 'القصب', Elder: 'البلسان',
+  Birch: 'البتولا', Rowan: 'الروان', Ash: 'شجر الدردار', Alder: 'الألدر', Willow: 'الصفصاف', Hawthorn: 'الزعرور', Oak: 'البلوط', Holly: 'الهولي', Hazel: 'البندق', Vine: 'الكرمة', Ivy: 'اللبلاب', Reed: 'القصب', Elder: 'البلسان',
   Beith: 'بيث', Luis: 'لويس', Nion: 'نيون', Fearn: 'فيرن', Saille: 'سايله', Huath: 'هواث', Duir: 'دوير', Tinne: 'تينه', Coll: 'كول', Muin: 'موين', Gort: 'غورت', Ngetal: 'نيتال', Ruis: 'رويس',
   Mercury: 'عطارد', Venus: 'الزهرة', Mars: 'المريخ', Jupiter: 'المشتري', Saturn: 'زحل', Uranus: 'أورانوس', Neptune: 'نبتون', Moon: 'القمر',
   'vitality and authority': 'الحيوية والسلطة', 'change and nurture': 'التغير والرعاية', 'action and conflict': 'الفعل والصراع', 'communication and exchange': 'التواصل والتبادل', 'growth and justice': 'النمو والعدالة', 'harmony and attraction': 'الانسجام والجاذبية', 'limits and endurance': 'الحدود والتحمل',
   W: 'أ', RD: 'ي.ر', LDN: 'ر.ي.ل', 'GPS Week': 'أسبوع نظام تحديد المواقع العالمي', 'GPS Day': 'يوم نظام تحديد المواقع العالمي', GPS: 'نظام تحديد المواقع العالمي', HE: 'ع.ب', Indiction: 'الإندكتيون', Olympiad: 'الأولمبياد',
   seconds: 'ثوانٍ', days: 'أيام', Week: 'أسبوع', weekday: 'يوم الأسبوع', Day: 'اليوم', day: 'اليوم', year: 'سنة', epoch: 'حقبة', of: 'من', 'Spanish Era': 'العصر الإسباني',
-  AU: 'و.ف', km: 'كم', magnitude: 'القدر', UTC: 'ت.ع.م', JD: 'ي.ي', h: 'س', J2000: 'جي ٢٠٠٠', Gregorian: 'الميلادي', and: 'و',
+  AU: 'وحدة فلكية', km: 'كم', magnitude: 'القدر الظاهري', UTC: 'ت.ع.م', JD: 'JD', h: 'ساعة', J2000: 'J2000', Gregorian: 'الميلادي', and: 'و',
   TNG: 'تي إن جي', AHDM: 'أهدم', YC: 'واي سي', YR: 'واي آر', ADP: 'أي دي بي', BDP: 'بي دي بي', TE: 'تي إي', FA: 'إف أي', AC: 'أي سي', IC: 'آي سي', ABY: 'أي بي واي', BBY: 'بي بي واي',
   Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Sept: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر',
-  BCE: 'ق.م', CE: 'م', AD: 'م', AH: 'هـ', AP: 'هـ.ش', AM: 'ع.ع', AA: 'أ.ع', NE: 'ع.ن',
+  BH: 'قبل الهجرة', BCE: 'ق.م', CE: 'م', AD: 'م', AH: 'هـ', AP: 'هـ.ش', AM: 'سنة العالم', AA: 'أ.ع', NE: 'ع.ن',
   YZ: 'س.ز', VS: 'ف.س', BS: 'ب.س', ME: 'ع.م', VNS: 'ف.ن', NS: 'ن.س', BE: 'ع.ب', SE: 'ع.س', AJ: 'أ.ج', AUC: 'م.ت.ر', YOLD: 'س.إ',
   'Śaka': 'ساكا', Saka: 'ساكا',
   Month: 'الشهر', waxing: 'متزايد', waning: 'متناقص', reference: 'مرجعي', reconstructed: 'معاد بناؤه',
@@ -432,10 +510,21 @@ const TERMS = {
 }
 
 const PHRASES = {
-  'Geocentric calculations evaluated at': 'حسابات مركزية أرضية أُجريت عند',
+  'Geocentric calculations evaluated at': 'حسابات بالنسبة إلى مركز الأرض عند الساعة',
+  'Results updated for': 'حُدّثت النتائج لتاريخ',
+  'previous month': 'الشهر السابق', 'next month': 'الشهر التالي',
+  'Leap Day': 'اليوم الكبيس', 'Year Day': 'يوم السنة',
+  'Intercalary day': 'يوم كبيس خارج العدّ', 'Standard Day': 'اليوم القياسي',
+  'Internal calendar relation': 'علاقة داخلية بين التقويمين',
+  'King’s Calendar': 'تقويم الملك', 'Mid-year’s Day': 'يوم منتصف السنة',
+  'Extra Enderë': 'إنديري إضافي', 'Amete Alem': 'منذ بدء العالم', 'Amete Mihret': 'منذ عصر النعمة',
+  'B.R.O.C.': 'قبل قيام جمهورية الصين',
+  'Morning Star': 'نجمة الصباح', 'Sun’s Dawn': 'فجر الشمس', 'First Seed': 'البذرة الأولى',
+  'Rain’s Hand': 'يد المطر', 'Second Seed': 'البذرة الثانية', 'Mid Year': 'منتصف السنة',
+  'Sun’s Height': 'ذروة الشمس', 'Last Seed': 'البذرة الأخيرة', 'Sun’s Dusk': 'غسق الشمس', 'Evening Star': 'نجمة المساء',
   'Observer coordinates:': 'إحداثيات الراصد:',
   'The location could not be resolved; enter latitude and longitude as coordinates for observer-based calculations.': 'تعذر تحديد الموقع؛ أدخل خط العرض وخط الطول لإجراء حسابات الراصد.',
-  'Coordinates use the true ecliptic of date and J2000 constellation boundaries.': 'تستخدم الإحداثيات مسار البروج الحقيقي للتاريخ وحدود كوكبات J2000.',
+  'Ecliptic coordinates use the ecliptic of date. J2000 directions are converted to B1875 for constellation lookup.': 'تُستخدم إحداثيات مسار البروج للتاريخ المحدد وتُحوّل الاتجاهات من J2000 إلى B1875 لتحديد الكوكبات.',
   'into equal sector': 'داخل القطاع المتساوي', 'into sign': 'داخل البرج', 'tropical longitude': 'خط الطول المداري',
   'Approx. Lahiri ayanāṃśa': 'تقريب أيانامشا لاهيري', 'into rāśi': 'داخل الراشي', 'Moon-based · 27 equal sectors': 'قمري · ٢٧ قطاعاً متساوياً', 'Within': 'ضمن',
   '(Sun)': '(الشمس)', '☉ Sun': '☉ الشمس', '☾ Moon': '☾ القمر', '♂ Mars': '♂ المريخ', '☿ Mercury': '☿ عطارد', '♃ Jupiter': '♃ المشتري', '♀ Venus': '♀ الزهرة', '♄ Saturn': '♄ زحل',
@@ -451,73 +540,93 @@ const PHRASES = {
   'Modern month/day analogue · no fictional year': 'مقابل حديث للشهر واليوم · دون سنة خيالية', 'Reconstructed seasonal synchronization': 'مزامنة فصلية معاد بناؤها', 'Approved internal relation · direct month/day sync': 'علاقة داخلية معتمدة · مزامنة مباشرة للشهر واليوم',
   'Year only · no fabricated Elven month/day': 'السنة فقط · دون اختلاق شهر/يوم إلفي', 'Explicit Earth bridge:': 'رابط أرضي صريح:',
   'SOURCE-DEFINED FORMAT': 'تنسيق محدد في المصدر', 'SOURCE-DERIVED': 'مشتق من المصدر', 'TOLKIEN RULES': 'قواعد تولكين', 'CANONICAL STRUCTURE': 'بنية معتمدة', 'SOURCE-BASED': 'مبني على المصدر',
-  'CANONICAL CHRONOLOGY': 'تسلس زمني معتمد', 'CANONICAL ERA': 'حقبة معتمدة', 'SOURCE-DEFINED': 'محدد في المصدر', 'CANONICAL': 'معتمد', 'ATLAS SYNC': 'مزامنة الأطلس', 'MODERN SYNC': 'مزامنة حديثة',
+  'CANONICAL CHRONOLOGY': 'تسلسل زمني معتمد', 'CANONICAL ERA': 'حقبة معتمدة', 'SOURCE-DEFINED': 'محدد في المصدر', 'CANONICAL': 'معتمد', 'ATLAS SYNC': 'مزامنة الأطلس', 'MODERN SYNC': 'مزامنة حديثة',
   'RECONSTRUCTED SYNC': 'مزامنة معاد بناؤها', 'RECONSTRUCTED': 'معاد بناؤه', 'TERRA STANDARD': 'معيار تيرا', PROLEPTIC: 'استباقي',
 }
 
 const originalText = new WeakMap()
 const originalAttributes = new WeakMap()
-const englishPhrases = Object.entries(PHRASES).sort(([left], [right]) => right.length - left.length)
-const englishTerms = Object.entries(TERMS)
-  .sort(([left], [right]) => right.length - left.length)
-  .map(([english, arabic]) => {
-    const escaped = english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return [new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'gu'), arabic]
-  })
+// Compile once. A single pass over complete terms keeps embedded names and
+// calendar identifiers intact, even when a shorter term is also a word.
+function alternatives(dictionary) {
+  return Object.keys(dictionary).sort((a, b) => b.length - a.length)
+    .map(key => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+}
+const phrasePattern = new RegExp(alternatives(PHRASES), 'gu')
+const termPattern = new RegExp(`(^|[^\\p{L}\\p{N}])(${alternatives(TERMS)})(?=$|[^\\p{L}\\p{N}])`, 'gu')
+const weekdays = { Sun: 'أحد', Mon: 'اثنين', Tue: 'ثلاثاء', Wed: 'أربعاء', Thu: 'خميس', Fri: 'جمعة', Sat: 'سبت' }
+const counts = {
+  system: ['نظام واحد', 'نظامان', 'أنظمة', 'نظامًا'],
+  group: ['مجموعة واحدة', 'مجموعتان', 'مجموعات', 'مجموعة'],
+  entry: ['مدخل واحد', 'مدخلان', 'مداخل', 'مدخلًا'],
+  property: ['خاصية واحدة', 'خاصيتان', 'خصائص', 'خاصية'],
+}
+function countLabel(_, number, noun) {
+  const forms = counts[noun.replace(/ies$/, 'y').replace(/s$/, '')]
+  const n = Number(number)
+  if (n === 1 || n === 2) return forms[n - 1]
+  return `${n} ${forms[n > 2 && n < 11 ? 2 : 3]}`
+}
 
-function translateText(value) {
-  const leading = value.match(/^\s*/)?.[0] ?? ''
-  const trailing = value.match(/\s*$/)?.[0] ?? ''
+const isolate = text => `\u2066${text}\u2069`
+const digits = value => value.replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[digit])
+// Isolate signs, time windows, decimal fractions and coordinate pairs from RTL
+// text. ISO codes and reference-frame identifiers keep their standard spelling.
+function numbers(text) {
+  if (/^JD [+-]?[\d,.]+$/.test(text)) return isolate('JD ' + digits(text.slice(3).replaceAll(',', '٬').replace('.', '٫')))
+  return text.replace(/\u2066[^\u2069]*\u2069|(?:[+]?\d{4,6}-W\d\d-\d|[+]?\d{4,6}-\d{3}|J2000|B1875|0\.\d{3}\.\d{3}\.M\d+)|[A-Za-z]+(?:\.[A-Za-z]+)*|[±+−-]?\d+(?:(?:,\d{3})+)?(?:\.\d+)?(?:[:-]−?-?\d+)?(?:–\d\d:\d\d)?[°%]?|,/gu, part => {
+    if (part.startsWith('\u2066')) return part
+    if (part === ',') return '،'
+    if (/^[A-Za-z]|-W|\.M|^[+]?\d{4,6}-\d{3}$/.test(part)) return isolate(part)
+    const display = digits(part.replaceAll(',', '٬').replace('.', '٫').replace('%', '٪').replace(/^-/, '−'))
+    return /[±+−°٪:–-]/.test(display) ? isolate(display) : display
+  })
+}
+
+function translateText(value, parent) {
   const text = value.trim()
-  if (!text) return value
-  const normalizedText = text.replace(/\s+/g, ' ')
-
-  let translated = ARABIC_TEXT[normalizedText] ?? ARABIC_CASE_INSENSITIVE[normalizedText.toLocaleLowerCase('en')] ?? text
-  englishPhrases.forEach(([english, arabic]) => {
-    translated = translated.replaceAll(english, arabic)
-  })
-  englishTerms.forEach(([pattern, arabic]) => {
-    translated = translated.replace(pattern, (_, prefix) => `${prefix}${arabic}`)
-  })
+  if (!text || text === 'EN' || /^[\u0600-\u06ff\s]+$/.test(text)) return value
+  const normalized = text.replace(/\s+/g, ' ')
+  const day = parent?.classList.contains('month-weekday') && weekdays[text]
+  const era = parent?.dataset.system
+  let translated = day || ARABIC_TEXT[normalized] || ARABIC_CASE_INSENSITIVE[normalized.toLocaleLowerCase('en')] || text
+  if (era === 'coptic' || era === 'era-of-martyrs') translated = translated.replace(/\bAM$/, 'عصر الشهداء')
   translated = translated
-    .replace(/(\d+) systems?$/i, '$1 نظام')
-    .replace(/(\d+) groups?/i, '$1 مجموعة')
-    .replace(/(\d+) entries?/i, '$1 مدخل')
-    .replace(/(\d+) properties?/i, '$1 خاصية')
-  // Preserve explicitly isolated left-to-right examples such as latitude, longitude.
-  translated = translated.replace(/\u2066[^\u2069]*\u2069|\b\d+\b/g, (part) =>
-    part.startsWith('\u2066') ? part : part.replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[digit]))
-  return `${leading}${translated}${trailing}`
+    .replace(/(\d+\.\d+) days$/, '$1 يومًا')
+    .replace(/(\d+) (systems?|groups?|entries|entry|properties|property)\b/g, countLabel)
+    .replace(/(\d+)(?:st|nd|rd|th) Sun of the (\d+)(?:st|nd|rd|th) (Astral|Umbral) Moon/g,
+      (_, d, m, kind) => `الشمس ${d} من القمر ${kind === 'Astral' ? 'النجمي' : 'الظلي'} ${m}`)
+    .replace(/(\d+)(?:st|nd|rd|th) day of the (\d+)(?:st|nd|rd|th) moon/g, 'اليوم $1 من القمر $2')
+    .replace(/(\d+)(?:st|nd|rd|th) Savaed/, '$1 سافايد')
+    .replace(/\b4E\b/g, 'العصر الرابع')
+    .replace(/\bYR(?=-?\d)/g, 'السنة ')
+    .replace(/\bYC(?=\d)/g, 'واي سي ')
+    .replace(phrasePattern, phrase => PHRASES[phrase])
+    .replace(termPattern, (_, prefix, term) => prefix + TERMS[term])
+  return value.replace(text, () => numbers(translated))
 }
 
 export function localizeDocument(root, language) {
   const isArabic = language === 'ar'
-
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  let node = walker.nextNode()
-  while (node) {
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement
-    if (parent && !['SCRIPT', 'STYLE'].includes(parent.tagName)) {
-      if (!originalText.has(node)) originalText.set(node, node.nodeValue)
-      const source = originalText.get(node)
-      const preserveEnglishFictionText = parent.closest?.('.fiction-value')
-      node.nodeValue = isArabic && !preserveEnglishFictionText ? translateText(source) : source
-    }
-    node = walker.nextNode()
+    if (!parent || !node.nodeValue.trim() || parent.closest('script, style, [aria-hidden="true"]')) continue
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue)
+    const source = originalText.get(node)
+    const display = isArabic ? translateText(source, parent) : source
+    if (node.nodeValue !== display) node.nodeValue = display
   }
 
-  root.querySelectorAll?.('[aria-label], [title], [placeholder], [data-label]').forEach((element) => {
+  for (const element of root.querySelectorAll('[aria-label], [title], [placeholder], [data-label]')) {
+    if (element.hasAttribute('data-language-value')) continue
     if (!originalAttributes.has(element)) {
-      originalAttributes.set(element, {
-        ariaLabel: element.getAttribute('aria-label'),
-        title: element.getAttribute('title'),
-        placeholder: element.getAttribute('placeholder'),
-        dataLabel: element.getAttribute('data-label'),
-      })
+      const attributes = ['aria-label', 'title', 'placeholder', 'data-label'].filter(key => element.hasAttribute(key))
+      originalAttributes.set(element, attributes.map(key => [key, element.getAttribute(key)]))
     }
-    const source = originalAttributes.get(element)
-    for (const [attribute, key] of [['aria-label', 'ariaLabel'], ['title', 'title'], ['placeholder', 'placeholder'], ['data-label', 'dataLabel']]) {
-      if (source[key] !== null) element.setAttribute(attribute, isArabic ? translateText(source[key]) : source[key])
+    for (const [attribute, original] of originalAttributes.get(element)) {
+      const display = isArabic ? translateText(original) : original
+      if (element.getAttribute(attribute) !== display) element.setAttribute(attribute, display)
     }
-  })
+  }
 }

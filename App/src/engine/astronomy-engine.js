@@ -1,6 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
 import { getAstronomySeasons } from './astronomy-seasons.js'
-import { createUtcDate } from './utc-date.js'
+import { assertCivilDate, createUtcDate } from './utc-date.js'
 
 const AU_KM = 149597870.7
 const DAY_MS = 86400000
@@ -153,13 +153,17 @@ function getSolarHourWindow(date, observerCoordinates) {
     const start = daytime ? previousRise : previousSet
     const end = daytime ? nextSet : nextRise
     const progress = (date - start) / (end - start)
+    // The planetary sequence begins at the last local sunrise. A longitude
+    // supplies local mean solar time, not a political time zone.
+    const sunriseDay = Math.floor(+previousRise / DAY_MS + observerCoordinates.longitude / 360)
+    const selectedDay = Math.floor(+date / DAY_MS)
 
     return {
       daytime,
       start,
       end,
       hourIndex: Math.min(11, Math.max(0, Math.floor(progress * 12))),
-      dayOffset: !daytime && start.getUTCDate() !== date.getUTCDate() ? -1 : 0,
+      dayOffset: sunriseDay - selectedDay,
       latitude: observerCoordinates.latitude,
       longitude: observerCoordinates.longitude,
     }
@@ -169,12 +173,21 @@ function getSolarHourWindow(date, observerCoordinates) {
 }
 
 
+// The overview needs only the phase. Keep its name, instant and source identical to Sky.
+export function getOverviewMoonPhase(year, month, day, hour, minute) {
+  return getMoonPhaseName(Astronomy.MoonPhase(createUtcDate(year, month, day, hour, minute)))
+}
+
 export function getAstronomyData(
   year,
   month,
   day,
   { hour = 12, minute = 0, observer = null } = {},
 ) {
+  assertCivilDate(year, month, day)
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
+    throw new RangeError('Invalid UTC time')
+  }
   /*
     Date-only astronomical calculations are
     evaluated at 12:00 UTC.
@@ -186,7 +199,7 @@ export function getAstronomyData(
   const date = createUtcDate(year, month, day, hour, minute)
 
 
-  const moonPhaseAngle =
+  const moonPhaseLongitude =
     Astronomy.MoonPhase(date)
 
 
@@ -324,11 +337,11 @@ export function getAstronomyData(
     moonPhase: {
       name:
         getMoonPhaseName(
-          moonPhaseAngle,
+          moonPhaseLongitude,
         ),
 
       angle:
-        moonPhaseAngle,
+        moonPhaseLongitude,
 
       illumination:
         moonIllumination.phase_fraction * 100,

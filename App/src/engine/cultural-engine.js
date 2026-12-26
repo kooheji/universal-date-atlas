@@ -368,6 +368,8 @@ function getPlanetaryHour(weekday, solarHourWindow) {
   const startIndex = CHALDEAN_ORDER.indexOf(dayRuler)
   if (startIndex < 0) return null
 
+  const duration = (solarHourWindow.end - solarHourWindow.start) / 12
+  const hourStart = +solarHourWindow.start + duration * solarHourWindow.hourIndex
   const sequenceIndex = solarHourWindow.hourIndex + (solarHourWindow.daytime ? 0 : 12)
   const body = CHALDEAN_ORDER[mod(startIndex + sequenceIndex, 7)]
   const ruler = Object.values(PLANETARY_WEEKDAYS).find((item) => item.body === body)
@@ -377,8 +379,8 @@ function getPlanetaryHour(weekday, solarHourWindow) {
     symbol: ruler?.symbol ?? '',
     period: solarHourWindow.daytime ? 'day' : 'night',
     number: solarHourWindow.hourIndex + 1,
-    start: solarHourWindow.start,
-    end: solarHourWindow.end,
+    start: new Date(hourStart),
+    end: new Date(hourStart + duration),
   }
 }
 
@@ -587,7 +589,7 @@ function getChineseYearData(
 }
 
 
-function getMayaData(julianDay) {
+export function getMayaData(julianDay) {
 
   /*
     Goodman-Martínez-Thompson correlation:

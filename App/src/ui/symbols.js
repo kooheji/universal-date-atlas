@@ -58,7 +58,8 @@ const CALENDAR_SVG_ORDER = [
 
 const CALENDAR_SVGS = Object.fromEntries(CALENDAR_SVG_ORDER.map((id, index) => {
   const number = String(index + 1).padStart(2, '0')
-  const source = calendarSvgModules[`../assets/calendar-symbols/calendars-${number}.svg`]
+  const filename = id === 'indian' ? 'UCA-11-Solar-Almanac' : `calendars-${number}`
+  const source = calendarSvgModules[`../assets/calendar-symbols/${filename}.svg`]
   const svg = source
     ? `<span class="calendar-symbol-svg" style="--calendar-symbol: url('${source}')"></span>`
     : null
@@ -66,7 +67,11 @@ const CALENDAR_SVGS = Object.fromEntries(CALENDAR_SVG_ORDER.map((id, index) => {
   return [id, svg]
 }).filter(([, svg]) => svg))
 
-const chronologySvgModules = import.meta.glob('../assets/chronology-symbols/*.svg', {
+// Keep the unmapped cross in the source inventory, outside the production build.
+const chronologySvgModules = import.meta.glob([
+  '../assets/chronology-symbols/*.svg',
+  '!../assets/chronology-symbols/chronology-22.svg',
+], {
   eager: true,
   query: '?url&no-inline',
   import: 'default',
@@ -173,28 +178,28 @@ const fictionSvgModules = import.meta.glob('../assets/fiction-symbols/*.svg', {
 })
 
 const FICTION_SVG_FILES = {
-  'star-trek-tng': 1,
-  'star-trek-kelvin': 2,
+  'star-trek-tng': 'UCA-01-Orbit',
+  'star-trek-kelvin': 'UCA-02-Twin-Trails',
   'tolkien-shire': 3,
   'tolkien-kings': 4,
   'tolkien-stewards': 5,
-  'tolkien-new': 6,
+  'tolkien-new': 'UCA-03B-Star',
   'tolkien-rivendell': 7,
   'elder-scrolls-calendar': 8,
-  'elder-scrolls-era': 9,
-  'warhammer-40k-imperial': 10,
-  'star-wars-bby-aby': 11,
-  'star-wars-standard-day': 12,
+  'warhammer-40k-imperial': 'UCA-05-Sunrise-Eagle',
+  'star-wars-bby-aby': 'UCA-06-Twin-Sunset',
+  'star-wars-standard-day': 'UCA-07B-Galactic-Dial',
   'ninxa-ahdm': 'ninxa',
-  'bsg-caprican': 13,
+  'bsg-caprican': 'UCA-08-Thirteen-Lights',
   'whf-imperial': 14,
   'whf-bretonnian': 15,
   'whf-gospodar': 16,
   'whf-dwarf': 17,
   'warcraft-adp': 18,
   'warcraft-kings': 19,
-  'ffxiv-eorzean': 20,
-  'witcher-elven': 21,
+  'ffxiv-eorzean': 'UCA-09-Crystal-Tide',
+  'witcher-elven': 'UCA-10-Moonrise-Wolf',
+  'witcher-shortcut': 'UCA-10-Moonrise-Wolf',
   'dragon-age-chantry': 22,
   'dragon-age-tevinter': 23,
   'dragon-age-elven': 24,

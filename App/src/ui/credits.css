@@ -1,0 +1,132 @@
+.page-shell > .atlas-footer {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  padding-block: 1rem .4rem;
+  color: var(--muted);
+}
+#credits-disclaimer {
+  flex: 1 0 100%;
+  margin: 0 auto .25rem;
+  text-align: center;
+  text-wrap: pretty;
+  line-height: 1.65;
+  font-size: .8125rem;
+}
+.fiction-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  margin: .35rem 0 0;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.fiction-notice strong { font-weight: 650; }
+#fiction-credits-open { text-decoration: underline; text-underline-offset: 4px; }
+#fiction-credits-open:hover { text-decoration-thickness: 2px; }
+#fiction-credits-open, #credits-open, .credits-head button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .4rem 0;
+  color: var(--accent);
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+}
+#credits-open:hover, .credits-head button:hover { text-decoration: underline; text-underline-offset: 4px; }
+#fiction-credits-open:focus-visible, #credits-open:focus-visible, #atlas-credits :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+html:has(#atlas-credits[open]) { overflow: hidden; }
+#atlas-credits {
+  --inset: clamp(1.1rem, 4vw, 2.1rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  width: min(43rem, 100% - 2rem);
+  max-width: none;
+  max-height: min(90dvh, 54rem);
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  box-shadow: 0 25px 85px rgb(0 0 0 / 32%);
+}
+#atlas-credits[open] { display: flex; flex-direction: column; }
+#atlas-credits::backdrop { background: rgb(4 6 10 / 70%); }
+.credits-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: 1.35rem var(--inset) 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.credits-head p {
+  margin: 0 0 .35rem;
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 700;
+}
+:root[lang=en] .credits-head p { text-transform: uppercase; letter-spacing: .08em; }
+.credits-head h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  line-height: 1.24;
+  font-weight: 730;
+  text-wrap: balance;
+}
+.credits-head button { flex: none; font-size: .94rem; }
+.credits-body {
+  min-height: 0;
+  padding: 1.25rem var(--inset) 1.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-padding-block: 1rem;
+  font-size: 1rem;
+  line-height: 1.62;
+}
+.credits-body p, .credits-body li { color: var(--muted); margin: 0 0 .6rem; }
+.credits-body .credits-intro { color: inherit; font-size: 1.065rem; }
+.credits-body h3, .credits-body h4 { margin: 1.4rem 0 .4rem; font: inherit; font-weight: 700; line-height: 1.4; }
+.credits-body h3 { font-size: 1.12rem; }
+.credits-body ul { margin: .75rem 0; padding-inline-start: 1.15rem; }
+.credits-body li { text-align: start; font-size: .9375rem; }
+.credits-body li::marker { color: var(--accent); }
+.credits-body details { border-block-end: 1px solid var(--line); }
+.credits-body summary { color: var(--accent); font-weight: 650; cursor: pointer; padding-block: .6rem; min-height: 44px; }
+.credits-body summary::marker { color: var(--accent); }
+.credits-links { display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; }
+.credits-links a {
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.credits-links a:hover { text-decoration-thickness: 2px; }
+:root[lang=ar] .credits-body, :root[lang=ar] #credits-disclaimer { line-height: 1.85; }
+@media (max-width: 520px) {
+  #atlas-credits { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+  .credits-head { padding-block: 1rem; }
+  .credits-links { flex-direction: column; }
+  .page-shell > .atlas-footer { gap: 0 1rem; }
+}
+@media (max-height: 410px) {
+  #atlas-credits { max-height: calc(100dvh - .75rem); }
+  .credits-head { padding-block: .3rem; }
+  .credits-head p { display: none; }
+  .credits-head h2 { font-size: 1.125rem; }
+  .credits-body { padding-block: .6rem; }
+}

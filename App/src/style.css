@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #f3f5f7;
   background: #08090c;
   font-synthesis: none;
@@ -38,7 +38,6 @@ button { cursor: pointer; }
 }
 
 .site {
-  overflow: clip;
   border: 1px solid #303640;
   border-radius: 16px;
   background: var(--surface);
@@ -134,7 +133,7 @@ button { cursor: pointer; }
   font-size: .61rem;
   font-weight: 700;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .date-field input,
@@ -199,8 +198,7 @@ button { cursor: pointer; }
   display: flex;
   min-height: 49px;
   padding: 0 28px;
-  overflow-x: auto;
-  overflow-y: hidden;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   scrollbar-width: none;
@@ -219,7 +217,7 @@ button { cursor: pointer; }
   font-size: .72rem;
   font-weight: 760;
   letter-spacing: .11em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .atlas-tab:hover:not(:disabled) { color: #c6cbd3; }
@@ -263,23 +261,6 @@ button { cursor: pointer; }
 .footer-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .footer-group a { color: var(--accent); font-weight: 700; text-decoration: none; }
 .footer-group a:hover { color: #f3d890; text-decoration: underline; text-underline-offset: 3px; }
-
-.github-mark {
-  display: inline-flex;
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: transparent;
-}
-
-.github-mark svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-}
 
 .atlas-panel {
   padding: 28px 36px 36px;
@@ -420,7 +401,7 @@ button { cursor: pointer; }
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .profile-fact strong {
@@ -488,7 +469,7 @@ button { cursor: pointer; }
   font-weight: 700;
   text-align: center;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .month-day {
@@ -651,7 +632,7 @@ button { cursor: pointer; }
   font-size: .61rem;
   font-weight: 700;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .location-control {
@@ -670,8 +651,10 @@ button { cursor: pointer; }
   height: 40px;
   padding: 0;
   border: 1px solid #383e49;
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
+  border-inline-start: 0;
+  border-radius: 0;
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
   color: #c9ad6d;
   background: #171a20;
 }
@@ -937,44 +920,42 @@ button { cursor: pointer; }
   gap: 12px;
 }
 
+.group-directory {
+  margin: 0 0 1.25rem;
+  border-block: 1px solid var(--line);
+}
+.group-directory summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: .7rem;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+}
 .calendar-family-index {
-  position: sticky;
-  top: -28px;
-  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 4px 10px;
+  padding-block-end: .75rem;
+}
+.calendar-family-index a {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: -28px -36px 24px;
-  padding: 9px 36px 10px;
-  overflow: visible;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--surface) 76%, rgba(16, 18, 23, .94));
-}
-
-.calendar-family-index a {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 6px;
   color: var(--muted);
-  background: rgba(255, 255, 255, .012);
-  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", ui-sans-serif, sans-serif;
-  font-size: 1.05rem;
-  font-weight: 650;
-  line-height: 1;
+  font-size: .8125rem;
+  line-height: 1.35;
   text-decoration: none;
 }
-
+.calendar-family-index b { font-weight: 550; }
 .calendar-family-index a > span {
   display: grid;
+  flex: 0 0 32px;
   place-items: center;
-  width: 100%;
-  height: 100%;
+  color: var(--accent);
 }
 
 .calendar-family-index .menorah-symbol,
@@ -1024,57 +1005,6 @@ button { cursor: pointer; }
   mask: var(--fiction-symbol) center / contain no-repeat;
 }
 
-.calendar-family-index a::after {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  z-index: 50;
-  padding: 6px 8px;
-  border: 1px solid #3a414c;
-  border-radius: 6px;
-  color: #eceff3;
-  background: #0b0d11;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-  content: attr(data-label);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: .68rem;
-  font-weight: 650;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -3px);
-  transition: opacity 120ms ease, transform 120ms ease;
-  white-space: nowrap;
-}
-
-.calendar-family-index a:hover::after,
-.calendar-family-index a:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.calendar-family-index a:first-child::after {
-  right: auto;
-  left: 0;
-  transform: translate(0, -3px);
-}
-
-.calendar-family-index a:first-child:hover::after,
-.calendar-family-index a:first-child:focus-visible::after {
-  transform: translate(0, 0);
-}
-
-.calendar-family-index a:last-child::after {
-  right: 0;
-  left: auto;
-  transform: translate(0, -3px);
-}
-
-.calendar-family-index a:last-child:hover::after,
-.calendar-family-index a:last-child:focus-visible::after {
-  transform: translate(0, 0);
-}
-
 .calendar-family-index a:hover,
 .calendar-family-index a:focus-visible {
   border-color: #625534;
@@ -1090,7 +1020,7 @@ button { cursor: pointer; }
 }
 
 .result-card:hover { border-color: #3a414c; }
-.calendar-card--disabled { opacity: .46; }
+.calendar-card--disabled { border-style: dashed; }
 .calendar-card--featured { border-color: #625534; }
 .calendar-card--featured h4 { color: var(--accent); }
 .calendar-card--featured .converted-date { font-weight: 780; }
@@ -1112,16 +1042,13 @@ button { cursor: pointer; }
 }
 
 .calendar-card h4 {
-  display: -webkit-box;
+  display: block;
   min-height: 2.5em;
   margin: 0 0 10px;
-  overflow: hidden;
   color: #d4d8df;
   font-size: .94rem;
   font-weight: 700;
   line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   white-space: normal;
 }
 
@@ -1132,33 +1059,27 @@ button { cursor: pointer; }
   font-size: .58rem;
   font-weight: 760;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .calendar-card .converted-date {
-  display: -webkit-box;
+  display: block;
   margin-bottom: 14px;
-  overflow: hidden;
   font-size: clamp(1.16rem, 6.8cqi, 1.62rem);
   font-weight: 700;
   line-height: 1.18;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   white-space: normal;
   word-break: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .calendar-card .card-description {
   max-width: 82%;
-  overflow: hidden;
-  display: -webkit-box;
+  display: block;
   color: #9199a5;
   font-size: .82rem;
   line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .calendar-card-symbol {
@@ -1221,6 +1142,18 @@ button { cursor: pointer; }
   background: rgba(216, 182, 106, .72);
   -webkit-mask: var(--tradition-symbol) center / contain no-repeat;
   mask: var(--tradition-symbol) center / contain no-repeat;
+}
+
+.fiction-era-number {
+  display: grid;
+  place-items: center;
+  font-size: .88em;
+  width: 1em;
+  height: 1em;
+  letter-spacing: normal;
+  color: var(--accent);
+  opacity: .7;
+  -webkit-text-stroke: 0;
 }
 
 .calendar-card-symbol .fiction-symbol-svg {
@@ -1299,7 +1232,6 @@ button { cursor: pointer; }
 .sky-group {
   position: relative;
   min-width: 0;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: linear-gradient(145deg, #16191f, #12151a);
@@ -1334,102 +1266,77 @@ button { cursor: pointer; }
   -webkit-text-stroke: 1px rgba(216, 182, 106, .72);
 }
 
+/* Each measurement owns its numeric line. Give it a real minimum or a full row. */
+.sky-group { container-type: inline-size; }
+.sky-group > header { min-height: 0; padding: 1.25rem 1rem .75rem; }
+/* Keep the moving illustration from changing caption contrast. */
+.sky-group--wide > header {
+  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.sky-group > header p { font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .sky-metrics {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(72px, auto);
-  align-items: stretch;
-  gap: 20px 24px;
-  padding: 12px 110px 24px 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 4px 1rem 1rem;
 }
-
-.sky-group[data-sky-group="moon"] .sky-metrics {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
 .sky-metric {
-  display: flex;
   min-width: 0;
-  min-height: 56px;
-  height: 100%;
-  gap: 11px;
+  display: flex;
   align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
 }
-
-.sky-metric > div { min-width: 0; }
-.sky-metric span, .sky-metric strong, .sky-metric small { display: block; }
-
-.sky-metric > div > span {
-  min-height: 2.7em;
-  margin-bottom: 6px;
-  overflow: visible;
-  color: #858d99;
-  font-size: .62rem;
-  font-weight: 720;
-  letter-spacing: .055em;
-  line-height: 1.35;
-  text-overflow: clip;
-  text-transform: uppercase;
-  white-space: normal;
+.sky-metric > div { min-width: 0; flex: 1; }
+.sky-metric :is(span, strong, small) { display: block; overflow-wrap: anywhere; }
+.sky-metric > div > span { color: var(--muted); font-size: .8125rem; line-height: 1.4; font-weight: 550; }
+.sky-metric strong { margin-block: .25rem; font-size: 1.06rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.sky-metric small { color: var(--dim); font-size: .8125rem; line-height: 1.4; }
+.sky-metric-symbol { order: 1; color: var(--accent); font-size: 1.75rem; opacity: .6; }
+[data-sky-group="planets"] .sky-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
 }
-
-.sky-metric strong {
-  overflow-wrap: normal;
-  color: #f5f6f8;
-  font-size: clamp(.86rem, 1.2vw, 1.05rem);
-  line-height: 1.22;
-  letter-spacing: -.018em;
-}
-
-.sky-metric small { margin-top: 4px; color: #69717d; font-size: .61rem; line-height: 1.3; }
-
-.sky-metric-symbol {
-  flex: 0 0 22px;
-  margin: 0;
-  color: #c9ad6d !important;
-  font-size: 1.1rem !important;
-  line-height: 1 !important;
-  text-align: center;
-}
-
-.sky-group[data-sky-group="sun"] > header { min-height: 76px; }
-
-.sky-group[data-sky-group="sun"] .sky-metrics {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(18px, 3vw, 42px);
-  padding: 10px 22px 24px;
-}
-
-.sky-group[data-sky-group="sun"] .sky-metric {
-  align-items: flex-start;
-}
-
-.sky-group[data-sky-group="sun"] .sky-metric > div > span {
-  min-height: 2.7em;
-  overflow: visible;
-  line-height: 1.35;
-  text-overflow: clip;
-  white-space: normal;
-}
-
-.sky-group[data-sky-group="planets"] > .sky-group-symbol {
-  display: none;
-}
-
-.sky-group[data-sky-group="planets"] .sky-metrics {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(8px, 1.2vw, 16px);
-  padding: 14px 22px 28px;
-}
-
-.sky-group[data-sky-group="planets"] .sky-metric {
-  min-height: 154px;
+[data-sky-group="planets"] .sky-metric {
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  padding-inline: 5px;
   text-align: center;
+  background: none;
+  border: 0;
+}
+[data-sky-group="planets"] .sky-metric-symbol { order: 0; opacity: 1; }
+[data-sky-group="planets"] .sky-metric strong { font-size: .9375rem; }
+:is([data-sky-group="earth-time"], [data-sky-group="seasons"]) .sky-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+[data-sky-group="earth-time"] .sky-metric:nth-child(2) { flex-direction: column; align-items: start; }
+[data-sky-group="earth-time"] .sky-metric:nth-child(2) .sky-metric-symbol { display: none; }
+@container (max-width: 63rem) {
+  :is([data-sky-group="earth-time"], [data-sky-group="seasons"]) .sky-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 48rem) {
+  .sky-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 31rem) {
+  .sky-group .sky-metrics, .sky-group[data-sky-group] .sky-metrics {
+    grid-template-columns: 1fr;
+    padding-inline: .75rem;
+  }
+  [data-sky-group="planets"] .sky-metric {
+    flex-direction: row;
+    padding: 10px;
+    text-align: start;
+    border-block-start: 1px solid var(--line);
+  }
+  [data-sky-group="planets"] .sky-metric .sky-metric-symbol { width: 4.25rem; }
 }
 
 .sky-group[data-sky-group="planets"] .sky-metric-symbol {
@@ -1449,72 +1356,6 @@ button { cursor: pointer; }
   -webkit-text-stroke: 3px #d8b66a;
   paint-order: stroke fill;
 }
-
-.sky-group[data-sky-group="planets"] .sky-metric > div {
-  width: 100%;
-}
-
-.sky-group[data-sky-group="planets"] .sky-metric > div > span {
-  overflow: visible;
-  font-size: .68rem;
-  line-height: 1.35;
-  text-align: center;
-  text-overflow: clip;
-  white-space: normal;
-}
-
-.sky-group[data-sky-group="planets"] .sky-metric strong {
-  width: 100%;
-  overflow: visible;
-  font-size: clamp(.72rem, 1.05vw, .94rem);
-  line-height: 1.35;
-  overflow-wrap: normal;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.sky-group[data-sky-group="planets"] .sky-metric small {
-  font-size: .68rem;
-  line-height: 1.55;
-  text-align: center;
-}
-
-.sky-group[data-sky-group="earth-time"] .sky-metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(18px, 3vw, 42px);
-}
-
-.sky-group[data-sky-group="seasons"] .sky-metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px clamp(18px, 3vw, 42px);
-}
-
-.astronomy-card { border: 0; border-radius: 0; }
-.season-panel { margin-top: 30px; }
-.season-panel-heading { margin-bottom: 14px; }
-.season-panel-heading h3 { margin: 0; font-size: 1.22rem; letter-spacing: -.02em; }
-.season-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-
-.season-event {
-  display: flex;
-  gap: 12px;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface-raised);
-}
-
-.season-event .card-symbol { flex-basis: 38px; width: 38px; height: 38px; font-size: 1rem; }
-.season-event div { min-width: 0; }
-.season-event span, .season-event strong, .season-event small { display: block; }
-.season-event span { margin-bottom: 7px; color: var(--dim); font-size: .67rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-.season-event strong { margin-bottom: 3px; font-size: .85rem; line-height: 1.35; }
-.season-event small { color: #676e79; font-size: .66rem; }
-
-.culture-note { max-width: 760px; margin-top: 25px; padding: 2px 0 2px 16px; border-left: 2px solid #3c424c; }
-.culture-note strong { display: block; margin-bottom: 5px; font-size: .78rem; }
-.culture-note p { margin: 0; color: var(--dim); font-size: .73rem; line-height: 1.5; }
 
 .culture-grid { display: block; }
 
@@ -1546,7 +1387,7 @@ button { cursor: pointer; }
   font-weight: 780;
   letter-spacing: .075em;
   line-height: 1.3;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .fiction-card h4 {
@@ -1560,31 +1401,25 @@ button { cursor: pointer; }
 }
 
 .fiction-value {
-  display: -webkit-box;
+  display: block;
   max-width: 88%;
   margin-bottom: 9px;
-  overflow: hidden;
   color: #f4f5f7;
   font-size: clamp(1.12rem, 6.5cqi, 1.55rem);
   font-weight: 760;
   letter-spacing: -.025em;
   line-height: 1.16;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   text-wrap: balance;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .fiction-description {
-  display: -webkit-box;
+  display: block;
   max-width: 82%;
   margin: 0 0 12px;
-  overflow: hidden;
   color: #9199a5;
   font-size: .76rem;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .fiction-provenance {
@@ -1600,11 +1435,11 @@ button { cursor: pointer; }
   font-weight: 720;
   letter-spacing: .055em;
   line-height: 1.35;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .fiction-provenance small {
-  color: #747c88;
+  color: var(--muted);
   font-size: .58rem;
   font-weight: 500;
   letter-spacing: normal;
@@ -1676,22 +1511,12 @@ button { cursor: pointer; }
   display: block;
   max-width: 84%;
   overflow: visible;
-  -webkit-line-clamp: unset;
 }
 
 @media (max-width: 1050px) {
   .atlas-header { grid-template-columns: minmax(0, 1fr) minmax(330px, 480px); gap: 28px; padding-inline: 30px; }
   .hero h1 { white-space: normal; }
   .calendar-grid, .culture-grid, .calendar-family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calendar-family-index {
-    margin-right: -36px;
-    margin-left: -36px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-  .calendar-family-index::-webkit-scrollbar { display: none; }
-  .calendar-family-index a::after { display: none; }
   .astronomy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .season-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1701,7 +1526,6 @@ button { cursor: pointer; }
   .site { border-radius: 11px; }
   .atlas-header { display: block; padding: 18px 18px 15px; }
   .hero h1 { font-size: clamp(1.75rem, 7vw, 2.5rem); }
-  .hero-description { margin-bottom: 14px; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .date-controls button { padding-inline: 15px; }
   .atlas-tabs { min-height: 45px; padding-inline: 7px; }
   .atlas-tab { padding-inline: 13px; font-size: .67rem; }
@@ -1709,43 +1533,10 @@ button { cursor: pointer; }
   .atlas-panel { padding: 22px 18px 28px; }
   .atlas-footer { flex-basis: 44px; padding-inline: 16px; font-size: .68rem; }
   .calendar-family-grid { grid-template-columns: 1fr; }
-  .calendar-family-index {
-    top: -22px;
-    margin-top: -22px;
-    margin-right: -18px;
-    margin-left: -18px;
-    padding-right: 18px;
-    padding-left: 18px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-  .calendar-family-index::-webkit-scrollbar { display: none; }
-  .calendar-family-index a::after { display: none; }
   .astronomy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sky-groups { grid-template-columns: 1fr; }
   .sky-group--wide { grid-column: auto; }
-  .sky-group[data-sky-group="moon"] .sky-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sky-group[data-sky-group="moon"] .sky-metrics { padding-right: 22px; }
-  .sky-group[data-sky-group="moon"] > header { padding-right: 155px; }
-  .sky-group[data-sky-group="sun"] .sky-metrics {
-    grid-template-columns: repeat(5, minmax(145px, 1fr));
-    overflow-x: auto;
-  }
-  .sky-group[data-sky-group="planets"] .sky-metrics {
-    grid-template-columns: repeat(7, minmax(140px, 1fr));
-    overflow-x: auto;
-  }
-  .sky-group[data-sky-group="earth-time"] .sky-metrics {
-    grid-template-columns: repeat(4, minmax(170px, 1fr));
-    padding-right: 22px;
-    overflow-x: auto;
-  }
-  .sky-group[data-sky-group="seasons"] .sky-metrics {
-    grid-template-columns: repeat(4, minmax(170px, 1fr));
-    padding-right: 22px;
-    overflow-x: auto;
-  }
+
 }
 
 @media (max-width: 520px) {
@@ -1755,11 +1546,9 @@ button { cursor: pointer; }
   .date-controls { grid-template-columns: 82px minmax(105px, 1fr) 62px; }
   .date-controls button { grid-column: 1 / -1; width: 100%; }
   .calendar-grid, .culture-grid, .astronomy-grid, .season-grid { grid-template-columns: 1fr; }
-  .sky-metrics, .sky-group[data-sky-group="moon"] .sky-metrics { grid-template-columns: 1fr; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .atlas-footer { gap: 10px; padding-inline: 12px; }
   .footer-context { display: none; }
-  .footer-group:first-child a { max-width: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 @media (max-height: 650px) and (min-width: 761px) {
@@ -1986,7 +1775,7 @@ button { cursor: pointer; }
 
   letter-spacing: 0.08em;
 
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 
@@ -2107,7 +1896,7 @@ button { cursor: pointer; }
 
   letter-spacing: 0.06em;
 
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 
@@ -2959,17 +2748,6 @@ button { cursor: pointer; }
   font-size: 1.55rem;
   line-height: 1;
 }
-
-.sky-metrics,
-.sky-group[data-sky-group="moon"] .sky-metrics,
-.sky-group[data-sky-group="sun"] .sky-metrics,
-.sky-group[data-sky-group="earth-time"] .sky-metrics,
-.sky-group[data-sky-group="seasons"] .sky-metrics {
-  width: 100%;
-  padding-right: 22px;
-  padding-left: 22px;
-}
-
 @media (max-width: 1050px) and (min-width: 761px) {
   .date-profile--gregorian .sigil-stage,
   .date-profile--hijri .sigil-stage {
@@ -2993,9 +2771,7 @@ button { cursor: pointer; }
     min-height: 34px;
   }
 
-  .sky-group[data-sky-group="moon"] > header {
-    padding-right: 22px;
-  }
+
 }
 
 /* Final header layout overrides */
@@ -3038,7 +2814,7 @@ button { cursor: pointer; }
   font-size: .61rem;
   font-weight: 700;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .location-control {
@@ -3057,8 +2833,10 @@ button { cursor: pointer; }
   height: 40px;
   padding: 0;
   border: 1px solid #383e49;
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
+  border-inline-start: 0;
+  border-radius: 0;
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
   color: #c9ad6d;
   background: #171a20;
 }

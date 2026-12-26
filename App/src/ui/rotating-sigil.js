@@ -264,9 +264,10 @@ function moonGlobeSigil() {
   const craterMaterial = lineMaterial(GOLD, .66)
 
   // A dark depth-writing core hides contours and craters on the far side.
+  group.userData.core = globeCoreMaterial()
   group.add(new THREE.Mesh(
     new THREE.SphereGeometry(.995, 48, 32),
-    globeCoreMaterial(),
+    group.userData.core,
   ))
 
   group.add(planarRing(1.01, outlineMaterial, 128))
@@ -326,9 +327,10 @@ function earthGlobeSigil() {
   const gridMaterial = lineMaterial(GOLD, .2)
   const landMaterial = lineMaterial(GOLD, .7)
 
+  group.userData.core = globeCoreMaterial()
   group.add(new THREE.Mesh(
     new THREE.SphereGeometry(.995, 48, 32),
-    globeCoreMaterial(),
+    group.userData.core,
   ))
   group.add(planarRing(1.01, outlineMaterial, 128))
 
@@ -1464,14 +1466,25 @@ function hijriMedinaSigil() {
    PUBLIC MOUNT FUNCTION
 ======================================== */
 
-export function mountRotatingSigil(
-  container,
-  kind,
-) {
+export function mountRotatingSigil(container, kind, fallback) {
+  let renderer
+  let scene
+  const release = () => {
+    scene?.traverse(item => {
+      item.geometry?.dispose()
+      for (const material of [item.material].flat()) {
+        material?.map?.dispose()
+        material?.dispose()
+      }
+    })
+    if (renderer) {
+      renderer.dispose()
+      renderer.domElement.remove()
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss()
+    }
+  }
   try {
-
-    const renderer =
-      new THREE.WebGLRenderer({
+    renderer = new THREE.WebGLRenderer({
         alpha: true,
         antialias: true,
       })
@@ -1500,8 +1513,7 @@ export function mountRotatingSigil(
     )
 
 
-    const scene =
-      new THREE.Scene()
+    scene = new THREE.Scene()
 
 
     const camera =
@@ -1566,6 +1578,27 @@ export function mountRotatingSigil(
 
     scene.add(object)
 
+    // The Moon and Earth have opaque night cores and translucent day cores.
+    // Sample the same fade as the card, retaining the scene and its clock.
+    const core = object.userData.core
+    const card = core && container.closest('.sky-group')
+    const night = core && new THREE.Color(0x13161b)
+    const day = core && new THREE.Color(0xf7f4ed)
+    let lastMix
+    function updateCore() {
+      const mix = card?.hasAttribute('data-fading')
+        ? parseFloat(getComputedStyle(card).getPropertyValue('--daylight')) / 100
+        : Number(document.documentElement.dataset.theme === 'light')
+      if (mix === lastMix) return
+      lastMix = mix
+      core.color.copy(night).lerp(day, mix)
+      core.opacity = 1 - .22 * mix
+      if (core.transparent !== (mix > 0)) {
+        core.transparent = mix > 0
+        core.needsUpdate = true
+      }
+    }
+
 
     const resize = () => {
 
@@ -1616,11 +1649,9 @@ export function mountRotatingSigil(
     resize()
 
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let reducedMotion = motionQuery.matches
     let visible = container.getClientRects().length > 0
-    const startedAt =
-      performance.now()
+    let startedAt = performance.now()
+    let suspendedAt = null
 
 
     let frameId
@@ -1637,7 +1668,7 @@ export function mountRotatingSigil(
 
     const draw = () => {
       frameId = undefined
-      if (disposed || !visible || document.hidden) return
+      if (disposed || suspendedAt !== null || !visible || document.hidden) return
 
       const elapsed =
         (
@@ -1649,11 +1680,11 @@ export function mountRotatingSigil(
 
       if (kind === 'sun-surface') {
 
-        object.userData.timeUniform.value = reducedMotion ? 0 : elapsed
+        object.userData.timeUniform.value = elapsed
 
       } else if (kind === 'storm-cloud') {
 
-        const cycle = reducedMotion ? 1 : elapsed % 5.6
+        const cycle = elapsed % 5.6
         const flash = cycle < .12
           ? 1
           : cycle > .2 && cycle < .29
@@ -1662,12 +1693,7 @@ export function mountRotatingSigil(
 
         object.userData.lightningMaterials[0].opacity = flash
         object.userData.lightningMaterials[1].opacity = flash * .66
-        object.position.y = object.userData.baseY + (reducedMotion ? 0 : Math.sin(elapsed * .55) * .025)
-
-      } else if (reducedMotion) {
-
-        object.rotation.y =
-          0.42
+        object.position.y = object.userData.baseY + (Math.sin(elapsed * .55) * .025)
 
       } else {
 
@@ -1693,18 +1719,19 @@ export function mountRotatingSigil(
       }
 
 
+      if (core) updateCore()
       renderer.render(
         scene,
         camera,
       )
 
-      if (!reducedMotion) frameId = requestAnimationFrame(draw)
+      frameId = requestAnimationFrame(draw)
 
     }
 
 
     const start = () => {
-      if (disposed || !visible || document.hidden || frameId !== undefined) return
+      if (disposed || suspendedAt !== null || !visible || document.hidden || frameId !== undefined) return
       frameId = requestAnimationFrame(draw)
     }
 
@@ -1722,72 +1749,45 @@ export function mountRotatingSigil(
     }
 
 
-    const handleMotionPreference = (event) => {
-      reducedMotion = event.matches
-      stop()
-      start()
-    }
-
-
-    visibilityObserver.observe(container)
-    document.addEventListener('visibilitychange', handleDocumentVisibility)
-    motionQuery.addEventListener?.('change', handleMotionPreference)
-    start()
-
-
-    return () => {
+    const dispose = () => {
+      if (disposed) return
       disposed = true
-      cancelAnimationFrame(frameId)
+      stop()
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
       document.removeEventListener('visibilitychange', handleDocumentVisibility)
-      motionQuery.removeEventListener?.('change', handleMotionPreference)
-      scene.traverse((item) => {
-        item.geometry?.dispose?.()
-        if (Array.isArray(item.material)) {
-          item.material.forEach((material) => {
-            material.map?.dispose?.()
-            material.dispose?.()
-          })
-        } else {
-          item.material?.map?.dispose?.()
-          item.material?.dispose?.()
-        }
-      })
-      renderer.dispose()
-      renderer.domElement.remove()
+      renderer.domElement.removeEventListener('webglcontextlost', handleLoss)
+      release()
+    }
+    function handleLoss(event) {
+      event.preventDefault()
+      dispose()
+      fallback()
     }
 
+    renderer.domElement.addEventListener('webglcontextlost', handleLoss)
+    visibilityObserver.observe(container)
+    document.addEventListener('visibilitychange', handleDocumentVisibility)
+    start()
+    return {
+      dispose,
+      suspend() {
+        if (disposed || suspendedAt !== null) return
+        suspendedAt = performance.now()
+        stop()
+      },
+      resume() {
+        if (disposed || suspendedAt === null) return
+        // Exclude the paused interval from the rotation and shader clocks.
+        startedAt += performance.now() - suspendedAt
+        suspendedAt = null
+        container.replaceChildren(renderer.domElement)
+        start()
+      },
+    }
   } catch {
-
-    const lunar =
-      kind === 'moon-globe' ||
-      kind ===
-        'hijri-medina' ||
-      kind ===
-        'lunar'
-
-    const earth = kind === 'earth-globe'
-    const storm = kind === 'storm-cloud'
-
-
-    container.textContent =
-      kind === 'sun-surface'
-        ? '☉'
-        : earth
-        ? '⊕'
-        : storm
-        ? '☁'
-        : lunar
-        ? '☾'
-        : '◉'
-
-
-    container.classList.add(
-      'sigil-stage--fallback',
-    )
-
-    return () => {}
-
+    release()
+    fallback()
+    return null
   }
 }

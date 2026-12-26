@@ -1,0 +1,255 @@
+/* One painted selection per group. Leave the native controls, ARIA state,
+   focus outlines and hit areas in charge of interaction. */
+.compact-switch, .calendar-choice, .atlas-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.compact-switch--language { direction: ltr; }
+[data-indicator]::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--width);
+  height: var(--height);
+  transform: var(--position);
+  background: var(--selection, #e7d8b5);
+  border-radius: 4px;
+  z-index: -1;
+}
+:root[data-theme="light"] { --selection: #6d55b4; }
+.calendar-choice[data-indicator]::before { border-radius: 5px; }
+.atlas-tabs[data-indicator]::before { background: var(--accent); border-radius: 0; }
+.atlas-tabs[data-indicator] .atlas-tab[aria-selected="true"]::after { visibility: hidden; }
+:root[data-theme] [data-indicator] .compact-switch-button.is-active,
+:root[data-theme] [data-indicator] input:checked + span { background: transparent; }
+.atlas-workspace { overflow-x: clip; }
+@media (pointer: coarse) {
+  :is(button, .calendar-choice label, summary) {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
+
+/* Explicitly remove the transition property on a preference change.
+   A duration of zero alone can leave an in-flight transition running. */
+@media (prefers-reduced-motion: reduce) {
+  [data-interactive] :is([data-indicator], button, .calendar-choice span, .motion-switch path, .location-button svg),
+  [data-interactive] :is([data-indicator], body, summary)::before,
+  [data-interactive] details::details-content,
+  #atlas-credits {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-interactive] [data-indicator="moving"]::before {
+    transition: transform 200ms cubic-bezier(.25,.65,.28,1), width 200ms cubic-bezier(.25,.65,.28,1);
+  }
+
+  [data-interactive] :is(button, .calendar-choice span) {
+    transition: scale 135ms ease-out;
+  }
+  [data-interactive] :is(button:enabled:active, .calendar-choice label:active span) {
+    scale: .969;
+    transition-duration: 65ms;
+  }
+  [data-interactive] .date-controls > button:active { scale: .982; }
+  [data-interactive] .motion-switch path {
+    display: initial;
+    transform-origin: center;
+    transition: opacity 135ms, transform 165ms ease-out;
+  }
+  [data-interactive] .motion-switch[aria-pressed="true"] .play,
+  [data-interactive] .motion-switch[aria-pressed="false"] .pause {
+    display: initial;
+    opacity: 0;
+    transform: scale(.75) rotate(-15deg);
+  }
+  [data-interactive] .location-button svg { transition: transform 160ms ease-out; }
+  [data-interactive] .location-button[aria-busy="true"] svg { transform: rotate(45deg) scale(.88); }
+
+  /* There is one content block per disclosure. The grid track follows
+     its intrinsic height when lines wrap or the language changes. */
+  @supports selector(details::details-content) {
+    [data-interactive] details::details-content {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      grid-template-columns: minmax(0, 1fr);
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      /* Keep content measurable until closing finishes in WebKit. */
+      content-visibility: visible;
+      visibility: hidden;
+      transition: grid-template-rows 210ms ease-in-out, visibility 210ms;
+    }
+    [data-interactive] details[open]::details-content { grid-template-rows: minmax(0, 1fr); visibility: visible; }
+    [data-interactive] details:not([open]) > :not(summary) { pointer-events: none; interactivity: inert; }
+  }
+  [data-interactive] summary { list-style: none; }
+  [data-interactive] summary::-webkit-details-marker { display: none; }
+  [data-interactive] summary::before {
+    content: '';
+    display: inline-block;
+    border-block: .32em solid transparent;
+    border-inline-start: .53em solid currentColor;
+    margin-inline-end: .5em;
+    transition: rotate 180ms ease-out;
+  }
+  [data-interactive] details[open] > summary::before { rotate: 90deg; }
+  [data-interactive][dir="rtl"] details[open] > summary::before { rotate: -90deg; }
+
+  #atlas-credits[open] { transition: opacity 160ms, translate 160ms ease-out; }
+  @starting-style {
+    #atlas-credits[open] { opacity: .75; translate: 0 6px; }
+  }
+}
+
+/* Only visible regions get a temporary palette. Mix the surfaces continuously.
+   Near the crossover, strengthen text toward white or black, then switch ink
+   polarity at the contrast boundary instead of interpolating through grey. */
+@property --daylight {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+:root[data-theme="light"] .site { --daylight: 100; }
+:root[data-theme] [data-fading] {
+  --mix: calc(var(--daylight) * 1%);
+  --angle: calc(var(--daylight) * -1.45deg);
+  --surface: color-mix(in srgb, #101217, #f7f4ed var(--mix));
+  --surface-raised: color-mix(in srgb, #15181e, #fdfbf6 var(--mix));
+  --line: color-mix(in srgb, #292e37, #d7d1c6 var(--mix));
+  --line-strong: color-mix(in srgb, #3a414d, #b9b1a3 var(--mix));
+  --selection: color-mix(in srgb, #e7d8b5, #6d55b4 var(--mix));
+  --on-selection: color-mix(in srgb, black, white clamp(0%, (var(--mix) - 84.9%) * 100000, 100%));
+  color: var(--ink);
+}
+/* Each surface crosses relative luminance .179 at a slightly different
+   point. Change the foreground there, including on the lighter inputs. */
+[data-fading] :is(.profile-fact, .month-day, .month-weekday) { --pivot: 41.1%; }
+[data-fading] .month-card { --pivot: 42.2%; }
+[data-fading] :is(.month-day--weekend, .month-weekday--weekend) { --pivot: 44.5%; }
+[data-fading] :is(.date-field input, .date-controls select, .location-button) { --pivot: 40.3%; }
+[data-fading] :is(.compact-switch, .calendar-choice) { --pivot: 42.8%; }
+:is(.result-card, .sky-group)[data-fading] { --pivot: 41%; }
+:root[data-theme] [data-fading],
+[data-fading] :is(.profile-fact, .month-card, .month-day, .month-weekday,
+  .date-field input, .date-controls select, .location-button, .compact-switch, .calendar-choice) {
+  --flip: clamp(0%, (var(--mix) - var(--pivot, 44%)) * 100000, 100%);
+  --boost: clamp(0%, min(var(--mix) * 3, (100% - var(--mix)) * 2.6), 100%);
+  --contrast: color-mix(in srgb, white, black var(--flip));
+  --ink: color-mix(in srgb, color-mix(in srgb, #f3f5f7, #20242b var(--flip)), var(--contrast) var(--boost));
+  --muted: color-mix(in srgb, color-mix(in srgb, #a0a7b2, #595d63 var(--flip)), var(--contrast) var(--boost));
+  --dim: var(--muted);
+  --accent: color-mix(in srgb, color-mix(in srgb, #d8b66a, #6d55b4 var(--flip)), var(--contrast) var(--boost));
+}
+/* Composite two static gradients. Repainting a document-length radial
+   gradient on every frame is especially costly on the longer panels. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-interactive] body {
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(circle at 50% -20%, #222733 0%, transparent 48%), #08090c;
+  }
+  [data-interactive] body::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 50% -20%, #fffdf8 0%, transparent 50%), #e8e3d9;
+    opacity: 0;
+    transition: opacity 240ms ease-in-out;
+  }
+  [data-interactive][data-theme="light"] body::before { opacity: 1; }
+}
+:root[data-theme] .site {
+  background-color: color-mix(in srgb, #101217, #f7f4ed calc(var(--daylight) * 1%));
+  border-color: color-mix(in srgb, #303640, #c7c0b4 calc(var(--daylight) * 1%));
+}
+.site:has([data-fading]) .atlas-workspace { overflow: clip; border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.atlas-header[data-fading] { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:is(.atlas-header, .atlas-tabs, .date-profile, .section-heading, .calendar-family-heading, .group-directory, .calendar-family-note)[data-fading] { background: var(--surface); }
+:root [data-fading] :is(h1, h2, h3, h4, .profile-fact strong, .month-day-number, .converted-date,
+  .culture-value, .astro-value, .fiction-value, .sky-metric strong, .culture-note strong,
+  .atlas-tab[aria-selected="true"], .date-field input, .date-controls select) { color: var(--ink) !important; }
+:root [data-fading] :is(.hero h1 span, .month-day--adjacent .month-day-number, .month-weekday,
+  .month-card-subtitle, .profile-fact span, .calendar-family-index a, .atlas-tab:not([aria-selected="true"]),
+  .date-field > span, .date-field > label, .compact-switch-button:not(.is-active),
+  .calendar-choice input:not(:checked) + span, .tool-badge) { color: var(--muted) !important; }
+:root[data-theme] .atlas-footer[data-fading] .tool-badge { background: transparent; }
+:root [data-fading] :is(.compact-switch, .calendar-choice) {
+  background: color-mix(in srgb, #101217, #fcfaf5 var(--mix));
+}
+:root [data-fading] :is(.compact-switch-button.is-active, .calendar-choice input:checked + span) {
+  color: var(--on-selection) !important;
+}
+:root [data-fading] :is(.date-field input, .date-controls select, .date-controls .location-button) {
+  background: color-mix(in srgb, #171a20, #fffdf8 var(--mix));
+}
+:root [data-fading] .date-controls > button {
+  background: var(--selection) !important;
+  color: var(--on-selection);
+  border-color: var(--selection);
+}
+:root [data-fading] :is(.date-controls .location-button, .fiction-family, .fiction-provenance,
+  .tradition-kind, .sky-title-symbol) { color: var(--accent); }
+:root [data-fading] :is(.field-error, .form-error) {
+  color: color-mix(in srgb, color-mix(in srgb, #ff999f, #982537 var(--flip)), var(--contrast) var(--boost));
+}
+:root [data-fading] .month-card { background: color-mix(in srgb, #13151a, #fbf9f5 var(--mix)); }
+:root [data-fading] :is(.month-day, .month-weekday) { background: var(--surface-raised); }
+:root [data-fading] :is(.month-day--weekend, .month-weekday--weekend) {
+  background: color-mix(in srgb, #21171b, #f5e4e2 var(--mix));
+}
+:root [data-fading] :is(.month-day--weekend .month-day-number, .month-weekday--weekend) {
+  color: color-mix(in srgb, color-mix(in srgb, #d99696, #a44e53 var(--flip)), var(--contrast) var(--boost)) !important;
+}
+:root [data-fading] .month-day.month-day--selected {
+  background: color-mix(in srgb, #d8b66a, #b9a7ec var(--mix));
+}
+:root [data-fading] .month-day.month-day--selected .month-day-number { color: #17191e !important; }
+:root[data-theme] :is(.result-card, .sky-group)[data-fading] {
+  background: linear-gradient(145deg, color-mix(in srgb, #16191f, #fffdf8 var(--mix)),
+    color-mix(in srgb, #13161b, #f4f0e8 var(--mix)));
+}
+:root [data-fading] .calendar-family-index a {
+  background: color-mix(in srgb, transparent, #ffffff6b var(--mix));
+}
+:root [data-fading] .calendar-card-symbol :is(.calendar-symbol-svg, .chronology-symbol-svg,
+  .tradition-symbol-svg, .fiction-symbol-svg) {
+  background: color-mix(in srgb, #d8b66ab8, #8068c8ad var(--mix));
+}
+:root[data-theme] .sky-group[data-fading][data-sky-group] .sky-metric {
+  background: color-mix(in srgb, #101217d6, #fffdf8b8 var(--mix));
+}
+/* 215 degrees and -145 degrees have the same endpoint. Take the shorter arc. */
+:root[data-theme] [data-fading] canvas {
+  filter: hue-rotate(var(--angle)) saturate(calc(100% - var(--mix) * .18));
+}
+
+/* As the highlight passes the midpoint, hand the dark/light ink to the
+   other label. A reversal runs the very same transition back from here. */
+@property --second {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-interactive] [data-indicator="moving"]:not(.atlas-tabs) {
+    transition: --second 200ms cubic-bezier(.25,.65,.28,1);
+    --crossing: clamp(0%, (var(--second) - 49%) * 50, 100%);
+    --selected-ink: var(--on-selection, #15171b);
+    --rest-ink: var(--muted);
+  }
+  :root[data-theme="light"] [data-indicator="moving"]:not(.atlas-tabs) {
+    --selected-ink: var(--on-selection, #fffdf8);
+  }
+  :root[data-theme] [data-indicator="moving"] :is(.compact-switch-button:first-child, label:first-of-type span) {
+    color: color-mix(in srgb, var(--selected-ink), var(--rest-ink) var(--crossing)) !important;
+  }
+  :root[data-theme] [data-indicator="moving"] :is(.compact-switch-button:last-child, label:last-of-type span) {
+    color: color-mix(in srgb, var(--rest-ink), var(--selected-ink) var(--crossing)) !important;
+  }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 · Portable edition
+
+- Use quick, interruptible scrolling for group links and add a bilingual Back to top button. Reduced motion moves directly to the destination.
+- Show the orbit illustration for the Star Trek group and the GitHub mark beside the project link. Retire the unused multi-brand sprite.
+- Update the Fiction and Indian National calendar artwork. Include bilingual credits, calendar sources, publisher notices and an unofficial fan-project notice.
+- Correct Bahrain Hijri month boundaries and historical date handling. Apply the documented Bengali calendar limits and improve date links across time zones.
+- Improve Arabic layouts, keyboard navigation, reduced motion and the six animated sky views.
+- Update Vite to 8.3.7, pin eurodigit and include the applicable third-party notices in the self-hosted site.
+
 ## 0.1.3
 
 - Simplified the bilingual footer and added a reproducible ZIP of the self-hosted site with dependency notices.

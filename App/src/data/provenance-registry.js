@@ -228,7 +228,7 @@ const manualEntries = [
     id: 'japanese',
     authority: 'official-civil',
     sources: [SOURCES.japaneseEra],
-    assumptions: ['Era boundaries and names depend on maintained runtime era data.'],
+    assumptions: ['Era boundaries and names depend on runtime data. Only 1873 through the current UTC year are displayed.'],
     notes: 'The government source records the current Reiwa era; older era coverage comes from runtime calendar data.',
   }),
   temporalCalendar({
@@ -243,11 +243,18 @@ const manualEntries = [
     sources: [SOURCES.indianNationalCalendar],
     notes: 'The government source identifies the National Calendar and its 1957 adoption.',
   }),
-  temporalCalendar({
+  entry({
     id: 'coptic',
     authority: 'religious-traditional',
-    sources: [SOURCES.calendricalCalculations],
-    notes: 'Conversion is delegated to the runtime Coptic calendar implementation.',
+    method: 'algorithm',
+    evidenceLevel: 'medium',
+    lastReviewed: '2026-12-22',
+    sources: [SOURCES.calendricalCalculations, {
+      title: 'Calendar, Coptic', author: 'Claremont Coptic Encyclopedia',
+      url: 'https://ccdl.claremont.edu/digital/collection/cce/id/404/', type: 'academic',
+    }],
+    assumptions: ['1 Tout 1 AM begins on Julian 29 August 284. Each four-year cycle has 1461 days.'],
+    notes: 'The Era of Martyrs and Coptic cards share the same epoch. Earlier dates are outside this era.',
   }),
   temporalCalendar({
     id: 'ethiopic',
@@ -260,13 +267,17 @@ const manualEntries = [
     authority: ['astronomical', 'religious-traditional', 'atlas-convention'],
     method: ['astronomical-model', 'algorithm'],
     evidenceLevel: 'under-review',
-    sources: [SOURCES.bahrainCalendar, SOURCES.astronomyEngine],
+    lastReviewed: '2026-12-22',
+    sources: [SOURCES.bahrainCalendar, SOURCES.astronomyEngine, {
+      title: 'Completion of Ramadan 1445', author: 'Supreme Council for Islamic Affairs, Bahrain',
+      url: 'https://scia.gov.bh/MediaCenter/pressRelease/08APRIL2024.aspx', type: 'government',
+    }],
     assumptions: [
       'The reference observer is Makkah at latitude 21.4225°, longitude 39.8262°, and elevation 300 metres.',
       'A candidate month begins only after lunar conjunction and a later Makkah sunset.',
-      'At sunset, the Moon centre must be more than 0.26° above the normal refracted horizon so the model treats the full lunar disc as above the horizon.',
-      'The returned civil date is the day after the qualifying Makkah sunset; the implementation does not model an official observation or testimony.',
-      'AH input is accepted for years 1–9999; CE-to-AH conversion is restricted to CE years 1–10323.',
+      'On day 29 require an earlier conjunction and apparent Moon centre altitude above 0.26° at Makkah sunset. Otherwise complete 30 days.',
+      'Each result names the following civil day. Earlier years use a proleptic BH convention with no displayed zero.',
+      'AH input covers 1–9999. Shared CE dates range from 0001-01-01 through +010323-10-23.',
     ],
     notes: 'The code implements a Bahrain-focused computational model. The official Bahrain booklet establishes calendar context, but a primary publication for the exact 0.26° Makkah criterion has not yet been recorded, so the evidence remains under review.',
   }),
@@ -392,10 +403,14 @@ const manualEntries = [
   entry({
     id: 'bengali',
     authority: 'official-civil',
-    method: 'library',
+    method: ['library', 'algorithm'],
     evidenceLevel: 'medium',
-    sources: [SOURCES.bengaliLibrary],
-    assumptions: ['The Atlas accepts the npm library output as the revised Bengali civil-calendar conversion.'],
+    lastReviewed: '2026-12-22',
+    sources: [SOURCES.bengaliLibrary, {
+      title: 'Ashshin in 31 days in revised Bangla calendar', author: 'Dhaka Tribune',
+      url: 'https://www.dhakatribune.com/bangladesh/191106/ashshin-in-31-days-in-revised-bangla-calendar', type: 'specialist',
+    }],
+    assumptions: ['Use civil components for 1402–1425 BS and UTC day offsets under the revised six-month rule from 1426 BS.'],
     notes: 'A Bangladesh government primary source for the exact implemented revision remains to be added.',
   }),
   entry({
@@ -410,11 +425,12 @@ const manualEntries = [
   entry({
     id: 'balinese-pawukon',
     authority: 'cultural-traditional',
-    method: 'library',
+    method: ['library', 'algorithm'],
     evidenceLevel: 'medium',
     sources: [SOURCES.balineseLibrary],
     assumptions: ['The Atlas displays the library-provided sapta wara, panca wara, and wuku positions.'],
-    notes: 'The underlying 210-day Pawukon computation is delegated to the external library.',
+    lastReviewed: '2026-12-22',
+    notes: 'The Atlas computes civil day offsets modulo 210 from the library pivot of 18 January 2000 at cycle index 86.',
   }),
   entry({
     id: 'ancient-egyptian',

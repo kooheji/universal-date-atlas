@@ -1,4 +1,4 @@
-import { createUtcDate } from './utc-date.js'
+import { assertCivilDate, createUtcDate } from './utc-date.js'
 
 const DAY_MS = 86400000
 
@@ -60,8 +60,9 @@ function tonalpohualliDate(julianDay) {
 
 function xiuhpohualliDate(year, month, day) {
   const date = utcDate(year, month, day)
-  let start = utcDate(year, 2, 23)
-  if (date < start) start = utcDate(year - 1, 2, 23)
+  // One explicit Atlas alignment. Restarting every Gregorian February
+  // duplicated day one whenever a leap day fell inside the cycle.
+  const start = utcDate(2025, 2, 23)
   const offset = Math.floor((date - start) / DAY_MS)
   const cycleDay = mod(offset, 365)
   const monthIndex = cycleDay < 360 ? Math.floor(cycleDay / 20) : 18
@@ -76,8 +77,9 @@ function igboMarketDay(julianDay) {
 }
 
 export function getHeritageCalendarData({ year, month, day, julianDay }) {
+  assertCivilDate(year, month, day)
   return [
-    result('aztec-xiuhpohualli', 'Xiuhpohualli', 'Mesoamerican — Aztec', xiuhpohualliDate(year, month, day), 'Caso–Nicholson-style 365-day reference alignment; correlations vary.'),
+    result('aztec-xiuhpohualli', 'Xiuhpohualli', 'Mesoamerican — Aztec', xiuhpohualliDate(year, month, day), 'Continuous 365-day Atlas reference anchored on 23 February 2025. Historical correlations vary.'),
     result('aztec-tonalpohualli', 'Tonalpohualli', 'Mesoamerican — Aztec', tonalpohualliDate(julianDay), '260-day ritual count using the Caso–Nicholson correlation.'),
     result('inca', 'Inca Seasonal Reference', 'Andean', `${INCA_MONTHS[month - 1]} · seasonal reference`, 'Reconstructed seasonal month correspondence; this is not an exact historical date conversion.'),
     result('igbo', 'Igbo Calendar', 'African Traditional', igboMarketDay(julianDay), 'Four-day Igbo market cycle using a stated contemporary reference anchor.'),

@@ -33,7 +33,7 @@ const calendarSystems =
       calendar.id === 'gregory',
 
     accuracy:
-      'library',
+      calendar.id === 'coptic' ? 'calculated' : 'library',
 
     description:
       calendar.description,
@@ -265,7 +265,7 @@ const astronomySystems = [
       .toLowerCase()
       .replaceAll(' ', '-'),
 
-  name,
+  name: name === 'Moon Phase Angle' ? 'Moon–Sun Longitude Difference' : name,
 
   category: 'astronomy',
 
@@ -356,7 +356,7 @@ const bahrainCalendar = {
     'astronomical-model',
 
   calculationMethod:
-    'Conjunction and lunar horizon criterion',
+    'Conjunction, Makkah sunset on day 29 and completion of 30 days',
 
   note:
     'Official lunar observations may supersede calculated dates.',

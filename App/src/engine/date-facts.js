@@ -1,4 +1,4 @@
-import { createUtcDate, utcTimestamp } from './utc-date.js'
+import { assertCivilDate, createUtcDate, utcTimestamp } from './utc-date.js'
 
 const WEEKDAYS = [
   'Sunday',
@@ -11,6 +11,7 @@ const WEEKDAYS = [
 ]
 
 export function calculateJulianDay(year, month, day) {
+  assertCivilDate(year, month, day)
   let y = year
   let m = month
 
@@ -36,6 +37,7 @@ export function calculateJulianDay(year, month, day) {
 }
 
 export function getDayOfYear(year, month, day) {
+  assertCivilDate(year, month, day)
   const current = utcTimestamp(year, month, day)
 
   const start = utcTimestamp(year, 1, 1)

@@ -1,6 +1,6 @@
 import * as Astronomy from 'astronomy-engine'
 import { getAstronomySeasons } from './astronomy-seasons.js'
-import { createUtcDate } from './utc-date.js'
+import { assertCivilDate, createUtcDate } from './utc-date.js'
 
 const DAY_MS = 86400000
 const TEHRAN = new Astronomy.Observer(35.6892, 51.3890, 1200)
@@ -73,7 +73,7 @@ function safeResult(id, name, family, description, formatter) {
       name,
       family,
       formatted: 'Unavailable for this date',
-      description,
+      description: error?.message === 'Before the supported era' ? error.message : description,
       status: 'unsupported',
       error: error instanceof Error ? error.message : String(error),
     }
@@ -82,6 +82,7 @@ function safeResult(id, name, family, description, formatter) {
 
 function fixedCalendarDate(julianDay, epoch, months, era) {
   const elapsed = Math.floor(julianDay - epoch)
+  if (elapsed < 0) throw new RangeError('Before the supported era')
   const year = Math.floor(elapsed / 365) + 1
   const dayOfYear = mod(elapsed, 365)
   const monthIndex = Math.floor(dayOfYear / 30)
@@ -137,6 +138,7 @@ function badiDate(year, month, day) {
   const nextStart = badiYearStart(startYear + 1)
   const intercalaryDays = dayDifference(start, nextStart) - 361
   const badiYear = startYear - 1843
+  if (badiYear < 1) throw new RangeError('Before the supported era')
 
   if (offset < 342) {
     const monthIndex = Math.floor(offset / 19)
@@ -214,6 +216,7 @@ function romanRepublicanDate(julianDay) {
 }
 
 export function getAncientCalendarData({ year, month, day, julianDay }) {
+  assertCivilDate(year, month, day)
   return [
     safeResult('armenian', 'Armenian Calendar', 'Christian & Liturgical', 'Traditional fixed 365-day Armenian calendar.', () => fixedCalendarDate(julianDay, 1922867.5, ARMENIAN_MONTHS, 'AM')),
     safeResult('bahai', 'Baháʼí / Badíʿ Calendar', 'Christian & Liturgical', 'Solar calendar of nineteen months; Naw-Rúz follows the Tehran equinox-and-sunset rule.', () => badiDate(year, month, day)),
